@@ -1661,8 +1661,8 @@ class bstree_impl
          if(!commit_data.link_left){
             ++p;
          }
-         BOOST_ASSERT(( p == this->end()   || !this->get_comp()(*p, value)   ));
-         BOOST_ASSERT(( p == this->begin() || !this->get_comp()(value, *--p) ));
+         BOOST_ASSERT(( p == this->end()   || !this->get_comp().key_comp()(key_of_value()(*p), key_of_value()(value))   ));
+         BOOST_ASSERT(( p == this->begin() || !this->get_comp().key_comp()(key_of_value()(value), key_of_value()(*--p)) ));
       }
       BOOST_INTRUSIVE_CATCH(...){
       }
