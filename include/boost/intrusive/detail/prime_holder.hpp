@@ -31,6 +31,7 @@
 #include <boost/move/algo/detail/search.hpp>
 #include <boost/cstdint.hpp>      //uint64_t
 #include <cstddef>                //std::size_t
+#include <climits>                //ULONG_MAX
 
 #ifdef _MSC_VER
 #include <intrin.h>
