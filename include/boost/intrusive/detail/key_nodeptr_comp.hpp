@@ -104,7 +104,7 @@ public:
    template<class T1, class T2>
    inline bool operator()
       (const T1 &t1, const T2 &t2, typename enable_if_c< is_same_or_nodeptr_convertible<T1>::value && is_same_or_nodeptr_convertible<T2>::value, sfinae_type* >::type = 0) const
-   {  return base()(*traits_->to_value_ptr(t1), *traits_->to_value_ptr(t2));  }
+   {  return base().get()(key_of_value()(this->priv_value(t1)), key_of_value()(this->priv_value(t2)));  }
 
    //pred(pnode, pnode), non-const version to support predicates with non-const operator()
    template<class T1, class T2>
@@ -116,13 +116,13 @@ public:
    template<class T1, class T2>
    inline bool operator()
       (const T1 &t1, const T2 &t2, typename enable_if_c< is_same_or_nodeptr_convertible<T1>::value && !is_same_or_nodeptr_convertible<T2>::value, sfinae_type* >::type = 0) const
-   {  return base()(*traits_->to_value_ptr(t1), t2);  }
+   {  return base().get()(key_of_value()(this->priv_value(t1)), t2);  }
 
    //pred(key, pnode)
    template<class T1, class T2>
    inline bool operator()
       (const T1 &t1, const T2 &t2, typename enable_if_c< !is_same_or_nodeptr_convertible<T1>::value && is_same_or_nodeptr_convertible<T2>::value, sfinae_type* >::type = 0) const
-   {  return base()(t1, *traits_->to_value_ptr(t2));  }
+   {  return base().get()(t1, key_of_value()(this->priv_value(t2)));  }
 
    //pred(key, key)
    template<class T1, class T2>
@@ -131,6 +131,13 @@ public:
    {  return base()(t1, t2);  }
 
    const ValueTraits *const traits_;
+
+   private:
+   //Converts a (possibly smart) reference to the value to a raw reference,
+   //so that key_of_value receives a value_type
+   template<class T1>
+   BOOST_INTRUSIVE_FORCEINLINE const value_type &priv_value(const T1 &t1) const
+   {  return *traits_->to_value_ptr(t1);  }
 };
 
 }  //namespace detail{
