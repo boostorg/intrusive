@@ -479,11 +479,10 @@ struct group_functions
    }
 };
 
-template<class BucketType, class SplitTraits, class SlistNodeAlgorithms>
+template<class SplitTraits>
 class incremental_rehash_rollback
 {
    private:
-   typedef BucketType   bucket_type;
    typedef SplitTraits  split_traits;
 
    incremental_rehash_rollback();
@@ -491,10 +490,8 @@ class incremental_rehash_rollback
    incremental_rehash_rollback (const incremental_rehash_rollback &);
 
    public:
-   BOOST_INTRUSIVE_FORCEINLINE incremental_rehash_rollback
-      (bucket_type &source_bucket, bucket_type &destiny_bucket, split_traits &split_tr)
-      :  source_bucket_(source_bucket),  destiny_bucket_(destiny_bucket)
-      ,  split_traits_(split_tr),  released_(false)
+   BOOST_INTRUSIVE_FORCEINLINE explicit incremental_rehash_rollback(split_traits &split_tr)
+      :  split_traits_(split_tr),  released_(false)
    {}
 
    BOOST_INTRUSIVE_FORCEINLINE void release()
@@ -503,18 +500,63 @@ class incremental_rehash_rollback
    ~incremental_rehash_rollback()
    {
       if(!released_){
-         //If an exception is thrown, just put all moved nodes back in the old bucket
-         //and move back the split mark.
-         SlistNodeAlgorithms::transfer_after(destiny_bucket_.get_node_ptr(), source_bucket_.get_node_ptr());
+         //If an exception is thrown, move back the split mark
          split_traits_.decrement();
       }
    }
 
    private:
-   bucket_type &source_bucket_;
-   bucket_type &destiny_bucket_;
    split_traits &split_traits_;
    bool released_;
+};
+
+//If the hash function throws when splitting buckets, puts the moved nodes
+//back in the old bucket, in their original order, after the node that preceded the last
+//moved node. That node is the last one of its group of equal elements (the next node has
+//another hash), so equal elements stay adjacent.
+template<class NodeTraits, class SlistNodeAlgorithms, bool OptimizeMultikey>
+class split_bucket_rollback
+{
+   typedef typename NodeTraits::node                     node;
+   typedef typename NodeTraits::node_ptr                 node_ptr;
+   typedef typename SlistNodeAlgorithms::node_traits     slist_node_traits;
+   typedef typename slist_node_traits::node_ptr          slist_node_ptr;
+   typedef group_functions<NodeTraits>                   group_functions_t;
+
+   split_bucket_rollback(const split_bucket_rollback &);
+   split_bucket_rollback & operator=(const split_bucket_rollback &);
+
+   public:
+   //"new_bucket" is the header node of the bucket that receives the moved nodes
+   BOOST_INTRUSIVE_FORCEINLINE split_bucket_rollback(slist_node_ptr new_bucket, slist_node_ptr insert_pos)
+      :  new_bucket_(new_bucket), insert_pos_(insert_pos)
+   {}
+
+   //Called before each move with the node that precedes the moved nodes
+   BOOST_INTRUSIVE_FORCEINLINE void set_insert_position(slist_node_ptr insert_pos)
+   {  insert_pos_ = insert_pos; }
+
+   //A null insert position marks the split as complete: nothing is moved back
+   BOOST_INTRUSIVE_FORCEINLINE void release()
+   {  insert_pos_ = slist_node_ptr(); }
+
+   ~split_bucket_rollback()
+   {
+      if(insert_pos_){
+         //The nodes were moved to the front of the new bucket, so the first group of the
+         //new bucket is the last moved one: moving the groups one by one to the same
+         //position gives the original order.
+         while(!SlistNodeAlgorithms::is_empty(new_bucket_)){
+            node_ptr const first_n = dcast_bucket_ptr<node>(slist_node_traits::get_next(new_bucket_));
+            node_ptr const last_n  = group_functions_t::get_last_in_group(first_n, detail::bool_<OptimizeMultikey>());
+            SlistNodeAlgorithms::transfer_after(insert_pos_, new_bucket_, last_n);
+         }
+      }
+   }
+
+   private:
+   const slist_node_ptr new_bucket_;
+   slist_node_ptr insert_pos_;
 };
 
 template<class NodeTraits>
@@ -1263,6 +1305,9 @@ struct hashtable_node_ops
       siterator before_i(old_bucket.get_node_ptr());
       siterator i(before_i); ++i;
       siterator const end_sit = LinearBuckets ? siterator() : before_i;
+      //The nodes that change bucket go to the new bucket (the last usable one)
+      split_bucket_rollback<node_traits, slist_node_algorithms, OptimizeMultikey>
+         rollback(buckets[std::ptrdiff_t(split - 1u)].get_node_ptr(), before_i.pointed_node());
       for( ; i != end_sit; i = before_i, ++i){
          node_ptr const first_n = dcast_bucket_ptr<node>(i.pointed_node());
          const std::size_t new_n = IndexOps::hash_to_bucket(node_hash(first_n), usable_cnt, split);
@@ -1271,10 +1316,13 @@ struct hashtable_node_ops
             before_i = last;
          }
          else{
+            BOOST_INTRUSIVE_INVARIANT_ASSERT(new_n == split - 1u);
             bucket_type &new_b = buckets[std::ptrdiff_t(new_n)];
+            rollback.set_insert_position(before_i.pointed_node());
             slist_node_algorithms::transfer_after(new_b.get_node_ptr(), before_i.pointed_node(), last.pointed_node());
          }
       }
+      rollback.release();
    }
 };
 
@@ -3886,14 +3934,12 @@ class hashtable_impl
          ret = split_idx < bucket_cnt;
          if(ret){
             const std::size_t bucket_to_rehash = split_idx - bucket_cnt/2u;
-            bucket_type &old_bucket = this->priv_bucket(bucket_to_rehash);
             this->inc_split_count();
 
-            //Anti-exception stuff: if an exception is thrown while
-            //moving elements from old_bucket to the target bucket, all moved
-            //elements are moved back to the original one.
-            incremental_rehash_rollback<bucket_type, split_traits, slist_node_algorithms> rollback
-               ( this->priv_bucket(split_idx), old_bucket, this->priv_split_traits());
+            //Anti-exception stuff: if an exception is thrown while moving elements
+            //from the old bucket to the target bucket, the split count is restored.
+            //priv_split_bucket moves all moved elements back to the old bucket.
+            incremental_rehash_rollback<split_traits> rollback(this->priv_split_traits());
             node_ops_t::template priv_split_bucket<optimize_multikey, index_ops_t>
                ( this->priv_bucket_pointer(), this->priv_usable_bucket_count(), this->split_count()
                , bucket_to_rehash, this->priv_node_hasher(detail::bool_<store_hash>()));

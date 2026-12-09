@@ -59,6 +59,8 @@ namespace bi = boost::intrusive;
 //globals, never other state.
 static bool g_pred_throw_active = false;
 static bool g_hash_throw_armed = false;
+//Number of calls that an armed functor ignores before it throws
+static std::size_t g_throw_skip = 0;
 
 struct test_exception {};
 
@@ -66,6 +68,10 @@ struct test_exception {};
 static void maybe_throw(bool &armed)
 {
    if(armed){
+      if(g_throw_skip){
+         --g_throw_skip;
+         return;
+      }
       armed = false;
       throw test_exception();
    }
@@ -1169,9 +1175,27 @@ void test_unordered_incremental(Cont &c, bool_tag<true>)
    const std::size_t split = c.split_count();
    BOOST_TEST(split < c.bucket_count());
    BOOST_IF_CONSTEXPR(!Cont::store_hash){
-      //Strong guarantee
-      test_throws(c, uset_incremental_rehash(), g_hash_throw_armed);
-      BOOST_TEST(c.split_count() == split);
+      //Strong guarantee. The split moves the elements with keys 4 and 12 from bucket 0
+      //to bucket 4 and keeps the elements with key 8. The hasher throws after "skip"
+      //calls, so some elements are already in the new bucket: equal elements must
+      //stay adjacent, so count() finds all of them.
+      value extra[] = { value(8), value(12), value(4), value(8), value(12) };
+      const std::size_t extra_n = Cont::unique_keys ? 2u : sizeof(extra)/sizeof(extra[0]);
+      c.insert(&extra[0], &extra[0] + extra_n);
+      const std::size_t count4  = c.count(value(4));
+      const std::size_t count8  = c.count(value(8));
+      const std::size_t count12 = c.count(value(12));
+      //The split calls the hasher once for each element of bucket 0: value(4) and the extra ones
+      for(std::size_t skip = 0; skip != extra_n + 1u; ++skip){
+         g_throw_skip = skip;
+         test_throws(c, uset_incremental_rehash(), g_hash_throw_armed);
+         BOOST_TEST(c.split_count() == split);
+         BOOST_TEST(c.count(value(4))  == count4);
+         BOOST_TEST(c.count(value(8))  == count8);
+         BOOST_TEST(c.count(value(12)) == count12);
+      }
+      for(std::size_t i = 0; i != extra_n; ++i)
+         c.erase(c.iterator_to(extra[i]));
    }
    BOOST_TEST(c.incremental_rehash(true));
    BOOST_TEST(c.split_count() == split + 1u);
@@ -1388,6 +1412,8 @@ void test_unordereds(value (&values)[N])
       < value, hash, bi::linear_buckets<true>, bi::cache_begin<true> > cache_linear_uset_t;
    typedef bi::unordered_set
       < value, hash, bi::incremental<true> > incremental_uset_t;
+   typedef bi::unordered_multiset
+      < value, hash, bi::incremental<true> > incremental_umset_t;
    typedef bi::unordered_set
       < value, hash, bi::fastmod_buckets<true> > fastmod_uset_t;
    //Stored hash and multikey optimization
@@ -1402,6 +1428,7 @@ void test_unordereds(value (&values)[N])
    test_unordered<p2_umset_t>(values, 8, 16);
    test_unordered<cache_linear_uset_t>(values, 8, 16);
    test_unordered<incremental_uset_t>(values, 8, 16);
+   test_unordered<incremental_umset_t>(values, 8, 16);
    test_unordered<fastmod_uset_t>(values
       , fastmod_uset_t::suggested_upper_bucket_count(8), fastmod_uset_t::suggested_upper_bucket_count(16));
    test_unordered<mk_umset_t>(values, 8, 16);
