@@ -309,6 +309,16 @@ struct optimize_multikey_is_true
    static const bool value = sizeof(test<T>(0)) > sizeof(detail::yes_type)*2u;
 };
 
+//Algorithms that reset the nodes that leave a hashtable in safe mode or auto-unlink mode.
+//With an optimize_multikey hook they also reset the group link, as a unique hashtable
+//does not write it and hook::unlink() follows it
+template <class NodeTraits>
+struct hashtable_init_algo_type
+{
+   static const algo_types value = optimize_multikey_is_true<NodeTraits>::value
+      ? UnorderedAlgorithms : CommonSListAlgorithms;
+};
+
 struct insert_commit_data_impl
 {
    std::size_t hash;
@@ -1016,7 +1026,7 @@ struct hashtable_node_ops
    {
       //Same type as the node disposer that containers build from null_disposer, to share instantiations
       typedef node_cast_adaptor
-         < detail::node_null_disposer<typename get_algo<CommonSListAlgorithms, node_traits>::type>
+         < detail::node_null_disposer<typename get_algo<hashtable_init_algo_type<node_traits>::value, node_traits>::type>
          , slist_node_ptr, node_ptr>                     init_disposer_t;
       bucket_ptr buckets_it = buckets_ptr;
       for(std::size_t bucket_i = 0; bucket_i != bucket_cnt; ++buckets_it, ++bucket_i){
@@ -1473,8 +1483,11 @@ struct bucket_plus_vtraits
    struct typeof_node_disposer
    {
       typedef node_cast_adaptor
-         < typename detail::get_node_disposer<Disposer, value_traits, CommonSListAlgorithms>::type
-         , slist_node_ptr, node_ptr > type;
+         < typename detail::get_node_disposer<Disposer
+         , value_traits
+         , hashtable_init_algo_type<node_traits>::value>::type
+         , slist_node_ptr
+         , node_ptr > type;
    };
 
    template<class Disposer>
