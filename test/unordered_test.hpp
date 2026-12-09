@@ -21,12 +21,32 @@
 #include "test_macros.hpp"
 #include "test_container.hpp"
 #include "unordered_test_common.hpp"
+#include "int_holder.hpp"
 
 namespace boost{
 namespace intrusive{
 namespace test{
 
 static const std::size_t BucketSize = 8;
+
+//Heterogeneous hash and equality for int keys: an int key has the same hash
+//as the int_holder with the same int_value()
+struct int_key_hash
+{
+   std::size_t operator()(int i) const
+   {  return hash_value(int_holder(i));  }
+};
+
+struct int_key_equal
+{
+   template<class T>
+   bool operator()(int i, const T &t) const
+   {  return i == t.int_value();  }
+
+   template<class T>
+   bool operator()(const T &t, int i) const
+   {  return t.int_value() == i;  }
+};
 
 //Bucket counts used in tests. fastmod_buckets only supports
 //bucket counts from its prime table, so use values from that table.
@@ -242,6 +262,9 @@ void test_unordered<ContainerDefiner>::test_insert(value_cont_type& values, deta
    typename unordered_set_type::insert_commit_data commit_data;
    BOOST_TEST ((!testset.insert_check(key_of_value()(values[2]), commit_data).second));
    BOOST_TEST (( testset.insert_check(key_of_value()(values[0]), commit_data).second));
+   //Heterogeneous insert_check with an int key
+   BOOST_TEST ((!testset.insert_check(key_of_value()(values[2]).int_value(), int_key_hash(), int_key_equal(), commit_data).second));
+   BOOST_TEST (( testset.insert_check(key_of_value()(values[0]).int_value(), int_key_hash(), int_key_equal(), commit_data).second));
 
    //Test insert_fast_commit
    {
@@ -1131,6 +1154,34 @@ void test_unordered<ContainerDefiner>::test_find(value_cont_type& values)
    cmp_val.value_ = 7;
    BOOST_TEST (testset.find (key_of_value()(cmp_val)) == testset.end());
    BOOST_TEST (testset.count(key_of_value()(cmp_val)) == 0);
+
+   {  //Heterogeneous lookups with an int key
+      typedef typename unordered_type::const_iterator const_iterator;
+      const unordered_type &const_testset = testset;
+      const int k2 = key_int_of_int<unordered_type>(2);
+      const int k7 = key_int_of_int<unordered_type>(7);
+      BOOST_TEST (const_testset.count(k2, int_key_hash(), int_key_equal()) == (is_multikey ? 2 : 1));
+      BOOST_TEST (const_testset.count(k7, int_key_hash(), int_key_equal()) == 0);
+      BOOST_TEST (testset.find(k2, int_key_hash(), int_key_equal())->value_ == 2);
+      BOOST_TEST (const_testset.find(k2, int_key_hash(), int_key_equal())->value_ == 2);
+      BOOST_TEST (testset.find(k7, int_key_hash(), int_key_equal()) == testset.end());
+      BOOST_TEST (const_testset.find(k7, int_key_hash(), int_key_equal()) == const_testset.end());
+      BOOST_TEST (testset.equal_range(k2, int_key_hash(), int_key_equal()) == range);
+      std::pair<const_iterator, const_iterator> const_range = const_testset.equal_range(k2, int_key_hash(), int_key_equal());
+      BOOST_TEST (boost::intrusive::iterator_distance (const_range.first, const_range.second) == (is_multikey ? 2 : 1));
+      BOOST_TEST (const_range.first->value_ == 2);
+      BOOST_TEST (const_testset.bucket(k2, int_key_hash()) == const_testset.bucket(key_of_int<unordered_type>(2)));
+   }
+
+   {  //Heterogeneous erase with an int key
+      const typename unordered_type::size_type old_size = testset.size();
+      BOOST_TEST (testset.erase(key_int_of_int<unordered_type>(2), int_key_hash(), int_key_equal()) == (is_multikey ? 2 : 1));
+      BOOST_TEST (testset.erase(key_int_of_int<unordered_type>(7), int_key_hash(), int_key_equal()) == 0);
+      BOOST_TEST (testset.erase_and_dispose(key_int_of_int<unordered_type>(3), int_key_hash(), int_key_equal(), detail::null_disposer()) == 1);
+      BOOST_TEST (testset.size() + (is_multikey ? 3 : 2) == old_size);
+      BOOST_TEST (testset.count(key_of_int<unordered_type>(2)) == 0);
+      BOOST_TEST (testset.count(key_of_int<unordered_type>(3)) == 0);
+   }
 }
 
 

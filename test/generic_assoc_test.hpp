@@ -830,6 +830,8 @@ void test_generic_assoc<ContainerDefiner>::test_splay_down
          iterator it = testset.begin();
          for(std::size_t j = 0; j != i; ++j, ++it){}
          BOOST_TEST(*it == *testset.splay_down(typename assoc_type::key_of_value()(*it)));
+         //Heterogeneous splay_down with an int key
+         BOOST_TEST(*it == *testset.splay_down(key_int_of_int<assoc_type>((&*it)->int_value()), any_less()));
       }
       BOOST_TEST (testset.size() == num_values);
       iterator it = testset.begin();

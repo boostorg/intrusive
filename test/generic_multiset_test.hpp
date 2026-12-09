@@ -386,6 +386,35 @@ void test_generic_multiset<ContainerDefiner>::test_find(value_cont_type& values)
       BOOST_TEST (boost::intrusive::iterator_distance (const_range.first, const_range.second) == 1);
       }
    }
+
+   {  //Heterogeneous lookups with an int key: { 1, 2, 2, 3, 4, 5 }
+      typedef typename multiset_type::const_iterator const_iterator;
+      const multiset_type &const_testset = testset;
+      const int k2 = key_int_of_int<multiset_type>(2);
+      BOOST_TEST (testset.count(k2, any_less()) == 2u);
+      BOOST_TEST (const_testset.count(k2, any_less()) == 2u);
+      BOOST_TEST (const_testset.count(key_int_of_int<multiset_type>(7), any_less()) == 0u);
+      BOOST_TEST (const_testset.find(k2, any_less())->value_ == 2);
+      BOOST_TEST (const_testset.find(key_int_of_int<multiset_type>(7), any_less()) == const_testset.end());
+      BOOST_TEST (testset.lower_bound(k2, any_less())->value_ == 2);
+      BOOST_TEST (const_testset.lower_bound(k2, any_less())->value_ == 2);
+      BOOST_TEST (testset.upper_bound(k2, any_less())->value_ == 3);
+      BOOST_TEST (const_testset.upper_bound(k2, any_less())->value_ == 3);
+      std::pair<const_iterator, const_iterator> const_range = const_testset.equal_range(k2, any_less());
+      BOOST_TEST (boost::intrusive::iterator_distance (const_range.first, const_range.second) == 2);
+      BOOST_TEST (const_range.first->value_ == 2);
+      BOOST_TEST (const_range.second->value_ == 3);
+   }
+
+   {  //Heterogeneous erase with an int key
+      testset.clear();
+      multiset_type erase_set (values.begin(), values.end());
+      BOOST_TEST (erase_set.erase(key_int_of_int<multiset_type>(2), any_less()) == 2u);
+      BOOST_TEST (erase_set.erase(key_int_of_int<multiset_type>(7), any_less()) == 0u);
+      BOOST_TEST (erase_set.erase_and_dispose(key_int_of_int<multiset_type>(3), any_less(), detail::null_disposer()) == 1u);
+      {  int init_values [] = { 1, 4, 5 };
+         TEST_INTRUSIVE_SEQUENCE( init_values, erase_set.begin() );  }
+   }
 }
 
 }}}   //namespace boost::intrusive::test
