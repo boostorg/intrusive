@@ -24,6 +24,7 @@
 #include <boost/move/utility_core.hpp>
 #include <boost/move/adl_move_swap.hpp>
 #include <boost/intrusive/detail/mpl.hpp>
+#include <boost/intrusive/link_mode.hpp>
 #include "iterator_test.hpp"
 #include <cstdlib>
 
@@ -55,6 +56,60 @@ struct test_container_typedefs
    typedef typename Container::size_type        size_type;
    typedef typename Container::value_traits     value_traits;
 };
+
+//True if the nodes of the unordered containers have a group link (optimize_multikey)
+template <class NodeTraits>
+struct node_has_group_link
+{
+   template<bool Add>
+   struct two_or_three { detail::yes_type _[2u + (unsigned)Add];};
+   template <class U> static detail::yes_type test(...);
+   template <class U> static two_or_three<U::optimize_multikey> test (int);
+   static const bool value = sizeof(test<NodeTraits>(0)) > sizeof(detail::yes_type)*2u;
+};
+
+template<class Container>
+bool node_links_are_reset(typename Container::const_node_ptr n, detail::false_ /*unordered*/)
+{  return Container::node_algorithms::inited(n);  }
+
+template<class NodeTraits>
+bool group_link_is_reset(typename NodeTraits::const_node_ptr n, detail::true_ /*has group link*/)
+{  return !NodeTraits::get_prev_in_group(n);  }
+
+template<class NodeTraits>
+bool group_link_is_reset(typename NodeTraits::const_node_ptr, detail::false_ /*has group link*/)
+{  return true;  }
+
+template<class Container>
+bool node_links_are_reset(typename Container::const_node_ptr n, detail::true_ /*unordered*/)
+{
+   typedef typename Container::node_traits node_traits;
+   return !node_traits::get_next(n) &&
+      group_link_is_reset<node_traits>(n, detail::bool_<node_has_group_link<node_traits>::value>());
+}
+
+//Returns true if the node of "v" is not linked (in safe mode and auto-unlink mode) meaning
+//so that the value can be inserted in any container that uses the same node.
+//In normal mode the containers do not reset the nodes, so nothing is checked.
+template<class Container>
+bool node_is_reset(typename Container::const_reference v)
+{
+   typedef typename Container::value_traits value_traits;
+   return !is_safe_autounlink<value_traits::link_mode>::value ||
+      node_links_are_reset<Container>
+         (value_traits::to_node_ptr(v), detail::bool_<is_unordered<Container>::value>());
+}
+
+//Returns true if the nodes of all the values of [first, last) are not linked
+template<class Container, class Iterator>
+bool nodes_are_reset(Iterator first, Iterator last)
+{
+   for(; first != last; ++first){
+      if(!node_is_reset<Container>(*first))
+         return false;
+   }
+   return true;
+}
 
 template< class Container >
 void test_container( Container & c )
@@ -109,6 +164,7 @@ void test_sequence_container(Container & c, Data & d)
 
       BOOST_TEST( c.size() == 0 );
       BOOST_TEST( c.empty() );
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
 
 
       {
@@ -124,7 +180,9 @@ void test_sequence_container(Container & c, Data & d)
       BOOST_TEST( !c.empty() );
 
       typename Container::iterator i;
+      typename Container::reference first_value = *c.begin();
       i = c.erase( c.begin() );
+      BOOST_TEST( node_is_reset<Container>(first_value) );
 
       BOOST_TEST( c.size() == 1 );
       BOOST_TEST( !c.empty() );
@@ -133,6 +191,7 @@ void test_sequence_container(Container & c, Data & d)
 
       BOOST_TEST( c.size() == 0 );
       BOOST_TEST( c.empty() );
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
 
       c.insert( c.begin(), *d.begin() );
 
@@ -149,6 +208,7 @@ void test_sequence_container(Container & c, Data & d)
       BOOST_TEST( i == c.end() );
 
       BOOST_TEST( c.empty() );
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
 
       c.insert( c.begin(), *d.begin() );
 
@@ -159,6 +219,7 @@ void test_sequence_container(Container & c, Data & d)
       i = c.erase_and_dispose( c.begin(), detail::null_disposer() );
       BOOST_TEST( i == c.begin() );
       BOOST_TEST( c.size() == 0 );
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
 
       c.assign(d.begin(), d.end());
 
@@ -168,6 +229,7 @@ void test_sequence_container(Container & c, Data & d)
 
       BOOST_TEST( c.size() == 0 );
       BOOST_TEST( c.empty() );
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
 
       c.insert( c.begin(), *d.begin() );
 
@@ -178,6 +240,7 @@ void test_sequence_container(Container & c, Data & d)
       i = c.erase_and_dispose( c.begin(), test::noop_dispose< typename Container::pointer > );
       BOOST_TEST( i == c.begin() );
       BOOST_TEST( c.size() == 0 );
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
 
       c.assign(d.begin(), d.end());
 
@@ -187,6 +250,7 @@ void test_sequence_container(Container & c, Data & d)
 
       BOOST_TEST( c.size() == 0 );
       BOOST_TEST( c.empty() );
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
 
       c.insert( c.begin(), *d.begin() );
 
@@ -196,6 +260,7 @@ void test_sequence_container(Container & c, Data & d)
       i = c.erase_and_dispose( c.begin(), test::noop_dispose_noexcept< typename Container::pointer > );
       BOOST_TEST( i == c.begin() );
       BOOST_TEST( c.size() == 0 );
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
 
       c.assign(d.begin(), d.end());
 
@@ -205,6 +270,7 @@ void test_sequence_container(Container & c, Data & d)
 
       BOOST_TEST( c.size() == 0 );
       BOOST_TEST( c.empty() );
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
 
       c.assign(d.begin(), d.end());
 
@@ -214,6 +280,7 @@ void test_sequence_container(Container & c, Data & d)
 
       BOOST_TEST( c.size() == 0 );
       BOOST_TEST( c.empty() );
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
    }
    {
       c.clear();
@@ -264,6 +331,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d, bo
          ci = rci.second;
       }
       BOOST_TEST(c.empty());
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
    }
 
    c.clear();
@@ -276,6 +344,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d, bo
 
    c.erase(key_of_value()(*da), c.hash_function(), c.key_eq());
    BOOST_TEST( c.size() == old_size-1 );
+   BOOST_TEST( node_is_reset<Container>(*da) );
    //This should not eras anyone
    size_type second_erase = c.erase_and_dispose
       ( key_of_value()(*da), c.hash_function(), c.key_eq(), detail::null_disposer() );
@@ -298,6 +367,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d, bo
    c.clear_and_dispose(detail::null_disposer());
 
    BOOST_TEST( c.empty() );
+   BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
    BOOST_TEST( c.equal_range(key_of_value()(*da), c.hash_function(), c.key_eq()).first == c.end() );
 
    c.insert(d.begin(), d.end());
@@ -319,6 +389,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d, bo
    c.clear_and_dispose(test::noop_dispose< typename Container::pointer >);
 
    BOOST_TEST( c.empty() );
+   BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
    BOOST_TEST( c.equal_range(key_of_value()(*da), c.hash_function(), c.key_eq()).first == c.end() );
 
    c.insert(d.begin(), d.end());
@@ -340,6 +411,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d, bo
    c.clear_and_dispose( test::noop_dispose_noexcept< typename Container::pointer > );
 
    BOOST_TEST( c.empty() );
+   BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
    BOOST_TEST( c.equal_range(key_of_value()(*da), c.hash_function(), c.key_eq()).first == c.end() );
 
    //
@@ -431,6 +503,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d, bo
          ci = rci.second;
       }
       BOOST_TEST(c.empty());
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
    }
 
    c.clear();
@@ -443,6 +516,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d, bo
 
    c.erase(key_of_value()(*da), c.key_comp());
    BOOST_TEST( c.size() == old_size-1 );
+   BOOST_TEST( node_is_reset<Container>(*da) );
    //This should not erase any
    size_type second_erase = c.erase_and_dispose( key_of_value()(*da), c.key_comp(), detail::null_disposer() );
    BOOST_TEST( second_erase == 0 );
@@ -460,6 +534,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d, bo
    c.clear_and_dispose(detail::null_disposer());
 
    BOOST_TEST( c.empty() );
+   BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
    BOOST_TEST( c.equal_range(key_of_value()(*da), c.key_comp()).first == c.end() );
 
    c.insert(d.begin(), d.end());
@@ -479,6 +554,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d, bo
    c.clear_and_dispose(test::noop_dispose< typename Container::pointer >);
 
    BOOST_TEST( c.empty() );
+   BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
    BOOST_TEST( c.equal_range(key_of_value()(*da), c.key_comp()).first == c.end() );
 
    c.insert(d.begin(), d.end());
@@ -498,6 +574,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d, bo
    c.clear_and_dispose(test::noop_dispose_noexcept< typename Container::pointer >);
 
    BOOST_TEST( c.empty() );
+   BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
    BOOST_TEST( c.equal_range(key_of_value()(*da), c.key_comp()).first == c.end() );
 }
 
@@ -542,6 +619,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d)
          ci = rci.second;
       }
       BOOST_TEST(c.empty());
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
    }
    {
       c.clear();
@@ -554,6 +632,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d)
 
       c.erase(key_of_value()(*da));
       BOOST_TEST( c.size() == old_size-1 );
+      BOOST_TEST( node_is_reset<Container>(*da) );
       //This should erase nothing
       size_type second_erase = c.erase_and_dispose( key_of_value()(*da), detail::null_disposer() );
       BOOST_TEST( second_erase == 0 );
@@ -573,6 +652,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d)
       c.clear_and_dispose(detail::null_disposer());
 
       BOOST_TEST( c.empty() );
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
    }
    {
       c.clear();
@@ -585,6 +665,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d)
 
       BOOST_TEST( c.erase_and_dispose( key_of_value()(*da), test::noop_dispose< typename Container::pointer > ) == 1 );
       BOOST_TEST( c.size() == old_size-1 );
+      BOOST_TEST( node_is_reset<Container>(*da) );
 
       BOOST_TEST( c.count(key_of_value()(*da)) == 0 );
       BOOST_TEST( c.count(key_of_value()(*db)) != 0 );
@@ -601,6 +682,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d)
       c.clear_and_dispose(test::noop_dispose< typename Container::pointer >);
 
       BOOST_TEST( c.empty() );
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
    }
    {
       c.clear();
@@ -613,6 +695,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d)
 
       BOOST_TEST( c.erase_and_dispose( key_of_value()(*da), test::noop_dispose_noexcept< typename Container::pointer > ) == 1 );
       BOOST_TEST( c.size() == old_size-1 );
+      BOOST_TEST( node_is_reset<Container>(*da) );
 
       BOOST_TEST( c.count(key_of_value()(*da)) == 0 );
       BOOST_TEST( c.count(key_of_value()(*db)) != 0 );
@@ -629,6 +712,7 @@ void test_common_unordered_and_associative_container(Container & c, Data & d)
       c.clear_and_dispose(test::noop_dispose_noexcept< typename Container::pointer >);
 
       BOOST_TEST( c.empty() );
+      BOOST_TEST(( nodes_are_reset<Container>(d.begin(), d.end()) ));
    }
    {
       c.clear();
