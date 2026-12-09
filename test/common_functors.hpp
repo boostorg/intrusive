@@ -92,6 +92,22 @@ class empty_noexcept_disposer
    {}
 };
 
+//Returns the key of the value that holds v. It returns by value because
+//key_of_value can return a reference to a member of the temporary value
+template<class Container>
+typename Container::key_type key_of_int(int v)
+{
+   typedef typename Container::value_type   value_type;
+   typedef typename Container::key_of_value key_of_value;
+   return key_of_value()(value_type(v));
+}
+
+//Returns the int_value() of the key of the value that holds v. The tests use it
+//as a heterogeneous int key that is equivalent to the key of that value
+template<class Container>
+int key_int_of_int(int v)
+{  return key_of_int<Container>(v).int_value();  }
+
 struct any_less
 {
    template<class T, class U>

@@ -86,7 +86,7 @@ struct int_holder
    {  return int_ != i;   }
 
    friend std::size_t hash_value(const int_holder &t)
-   {  return  std::size_t((&t)->int_value());  }
+   {  return  std::size_t((&t)->int_value() % 1000);  }
 
    int int_;
 };
@@ -100,6 +100,19 @@ struct int_holder_key_of_value
    //of a returned int_holder temporary passed by reference to the containers.
    const type &operator()(const ValueType &tv) const
    {  return tv.get_int_holder();  }
+};
+
+//The type of the key is the value type, but the key of a value is not equal to the value:
+//it is a value with an even offset. The keys have the same order and parity as the values,
+//so the tests give the same results, but a container that compares a key with a value
+//without key_of_value gives incorrect results.
+template<class ValueType>
+struct offset_value_key_of_value
+{
+   typedef ValueType type;
+
+   type operator()(const ValueType &tv) const
+   {  return type(tv.int_value() + 1000);  }
 };
 
 template<class ValueType>

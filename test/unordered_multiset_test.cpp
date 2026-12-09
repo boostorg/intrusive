@@ -28,10 +28,10 @@
 using namespace boost::intrusive;
 
 template < class ValueTraits, bool ConstantTimeSize, bool CacheBegin, bool CompareHash
-         , bool Incremental, bool Map, bool DefaultHolder, bool LinearBuckets, bool FastMod>
+         , bool Incremental, bool KeyOfValue, bool DefaultHolder, bool LinearBuckets, bool FastMod>
 struct rebinder
 {
-   typedef unordered_rebinder_common<ValueTraits, DefaultHolder, Map> common_t;
+   typedef unordered_rebinder_common<ValueTraits, DefaultHolder, KeyOfValue> common_t;
    typedef typename ValueContainer< typename ValueTraits::value_type >::type value_cont_type;
 
    template < class Option1 =void
@@ -65,11 +65,11 @@ enum HookType
    NonMember
 };
 
-template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool Map, HookType Type, bool LinearBuckets>
+template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool KeyOfValue, HookType Type, bool LinearBuckets>
 class test_main_template;
 
-template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool Map, bool LinearBuckets>
-class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, Map, Base, LinearBuckets>
+template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool KeyOfValue, bool LinearBuckets>
+class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, KeyOfValue, Base, LinearBuckets>
 {
    public:
    static void execute()
@@ -91,14 +91,14 @@ class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, Map, Base
       test::test_unordered
          <  //cache_begin, compare_hash, incremental
             rebinder< base_hook_t, ConstantTimeSize, ConstantTimeSize
-                    , !ConstantTimeSize, !!ConstantTimeSize, Map, DefaultHolder
+                    , !ConstantTimeSize, !!ConstantTimeSize, KeyOfValue, DefaultHolder
                     , LinearBuckets, LinearBuckets && !ConstantTimeSize>
          >::test_all(data);
    }
 };
 
-template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool Map, bool LinearBuckets>
-class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, Map, Member, LinearBuckets>
+template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool KeyOfValue, bool LinearBuckets>
+class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, KeyOfValue, Member, LinearBuckets>
 {
    public:
    static void execute()
@@ -120,14 +120,14 @@ class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, Map, Memb
       test::test_unordered
          < //cache_begin, compare_hash, incremental
            rebinder <member_hook_t, ConstantTimeSize, false
-                  , !ConstantTimeSize, false, Map, DefaultHolder
+                  , !ConstantTimeSize, false, KeyOfValue, DefaultHolder
                   , LinearBuckets, LinearBuckets && !ConstantTimeSize>
          >::test_all(data);
    }
 };
 
-template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool Map, bool LinearBuckets>
-class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, Map, NonMember, LinearBuckets>
+template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool KeyOfValue, bool LinearBuckets>
+class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, KeyOfValue, NonMember, LinearBuckets>
 
 {
    public:
@@ -145,7 +145,7 @@ class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, Map, NonM
       test::test_unordered
          < //cache_begin, compare_hash, incremental
            rebinder< typename testval_traits_t::nonhook_value_traits
-                   , ConstantTimeSize, false, false, false, Map, DefaultHolder
+                   , ConstantTimeSize, false, false, false, KeyOfValue, DefaultHolder
                    , LinearBuckets, LinearBuckets && !ConstantTimeSize>
          >::test_all(data);
    }
@@ -153,7 +153,7 @@ class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, Map, NonM
 
 int main()
 {
-   //Combinations: VoidPointer x ConstantTimeSize x DefaultHolder x Map x HookType x LinearBuckets
+   //Combinations: VoidPointer x ConstantTimeSize x DefaultHolder x KeyOfValue x HookType x LinearBuckets
    //Minimize them selecting different combinations for raw and smart pointers
    //Base and Member hooks use auto_unlink if !ConstantTimeSize, and auto_unlink
    //hooks are not compatible with linear buckets.

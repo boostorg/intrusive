@@ -45,7 +45,7 @@ struct unordered_hooks
                               > nonhook_node_member_type;
 };
 
-template < class ValueTraits, bool DefaultHolder, bool Map >
+template < class ValueTraits, bool DefaultHolder, bool KeyOfValue >
 struct unordered_rebinder_common
 {
    typedef typename ValueTraits::value_type  value_type;
@@ -58,8 +58,16 @@ struct unordered_rebinder_common
          >::type
       , header_holder_type< heap_node_holder< typename ValueTraits::node_ptr > >
       >::type holder_opt;
+   //KeyOfValue == false: identity. KeyOfValue == true: a key_of_value whose type is int_holder
+   //or, to test both, a key_of_value whose type is the value type when DefaultHolder is true
    typedef typename detail::if_c
-      < Map, key_of_value<int_holder_key_of_value<value_type> >, void
+      < KeyOfValue
+      , key_of_value< typename detail::if_c
+                        < DefaultHolder
+                        , offset_value_key_of_value<value_type>
+                        , int_holder_key_of_value<value_type>
+                        >::type >
+      , void
       >::type key_of_value_opt;
 };
 

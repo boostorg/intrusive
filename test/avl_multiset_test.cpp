@@ -19,10 +19,10 @@
 
 using namespace boost::intrusive;
 
-template < class ValueTraits, bool ConstantTimeSize, bool DefaultHolder, bool Map >
+template < class ValueTraits, bool ConstantTimeSize, bool DefaultHolder, bool KeyOfValue >
 struct rebinder
 {
-   typedef tree_rebinder_common<ValueTraits, DefaultHolder, Map> common_t;
+   typedef tree_rebinder_common<ValueTraits, DefaultHolder, KeyOfValue> common_t;
    typedef typename ValueContainer< typename ValueTraits::value_type >::type value_cont_type;
 
    template < class Option1 =void
@@ -50,11 +50,11 @@ enum HookType
    NonMember
 };
 
-template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool Map, HookType Type>
+template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool KeyOfValue, HookType Type>
 class test_main_template;
 
-template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool Map>
-class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, Map, Base>
+template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool KeyOfValue>
+class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, KeyOfValue, Base>
 {
    public:
    static void execute()
@@ -67,13 +67,13 @@ class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, Map, Base
          , typename testval_traits_t::auto_base_value_traits
          >::type base_hook_t;
       test::test_generic_multiset
-         < rebinder<base_hook_t, ConstantTimeSize, DefaultHolder, Map>
+         < rebinder<base_hook_t, ConstantTimeSize, DefaultHolder, KeyOfValue>
          >::test_all();
    }
 };
 
-template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool Map>
-class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, Map, Member>
+template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool KeyOfValue>
+class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, KeyOfValue, Member>
 {
    public:
    static void execute()
@@ -86,13 +86,13 @@ class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, Map, Memb
          , typename testval_traits_t::auto_member_value_traits
          >::type member_hook_t;
       test::test_generic_multiset
-         < rebinder<member_hook_t, ConstantTimeSize, DefaultHolder, Map>
+         < rebinder<member_hook_t, ConstantTimeSize, DefaultHolder, KeyOfValue>
          >::test_all();
    }
 };
 
-template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool Map>
-class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, Map, NonMember>
+template<class VoidPointer, bool ConstantTimeSize, bool DefaultHolder, bool KeyOfValue>
+class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, KeyOfValue, NonMember>
 {
    public:
    static void execute()
@@ -100,12 +100,12 @@ class test_main_template<VoidPointer, ConstantTimeSize, DefaultHolder, Map, NonM
       typedef testvalue_traits< avl_hooks<VoidPointer> > testval_traits_t;
       //nonmember
       test::test_generic_multiset
-         < rebinder<typename testval_traits_t::nonhook_value_traits, ConstantTimeSize, DefaultHolder, Map>
+         < rebinder<typename testval_traits_t::nonhook_value_traits, ConstantTimeSize, DefaultHolder, KeyOfValue>
          >::test_all();
    }
 };
 
-template < bool ConstantTimeSize, bool Map >
+template < bool ConstantTimeSize, bool KeyOfValue >
 struct test_main_template_bptr
 {
    static void execute()
@@ -115,14 +115,14 @@ struct test_main_template_bptr
 
       bounded_allocator_scope<allocator_type> bounded_scope; (void)bounded_scope;
       test::test_generic_multiset
-         < rebinder< value_traits, ConstantTimeSize, true, Map>
+         < rebinder< value_traits, ConstantTimeSize, true, KeyOfValue>
          >::test_all();
    }
 };
 
 int main()
 {
-   //Combinations: VoidPointer x ConstantTimeSize x DefaultHolder x Map
+   //Combinations: VoidPointer x ConstantTimeSize x DefaultHolder x KeyOfValue
    //Minimize them selecting different combinations for raw and smart pointers
    //Start with ('false', 'false', 'false') in sets and 'false', 'false', 'true' in multisets
 
@@ -136,7 +136,7 @@ int main()
    test_main_template<smart_ptr<void>, false, false, true, Base>::execute();
    test_main_template<smart_ptr<void>, false, true, true, Member>::execute();
 
-   //bounded_ptr (bool ConstantTimeSize, bool Map)
+   //bounded_ptr (bool ConstantTimeSize, bool KeyOfValue)
    test_main_template_bptr< false, false >::execute();
    test_main_template_bptr<  true, true >::execute();
 

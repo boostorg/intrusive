@@ -18,10 +18,10 @@
 
 using namespace boost::intrusive;
 
-template < class ValueTraits, bool FloatingPoint, bool DefaultHolder, bool Map >
+template < class ValueTraits, bool FloatingPoint, bool DefaultHolder, bool KeyOfValue >
 struct rebinder
 {
-   typedef tree_rebinder_common<ValueTraits, DefaultHolder, Map> common_t;
+   typedef tree_rebinder_common<ValueTraits, DefaultHolder, KeyOfValue> common_t;
    typedef typename ValueContainer< typename ValueTraits::value_type >::type value_cont_type;
 
    template < class Option1 =void
@@ -49,11 +49,11 @@ enum HookType
    NonMember
 };
 
-template<class VoidPointer, bool FloatingPoint, bool DefaultHolder, bool Map, HookType Type>
+template<class VoidPointer, bool FloatingPoint, bool DefaultHolder, bool KeyOfValue, HookType Type>
 class test_main_template;
 
-template<class VoidPointer, bool FloatingPoint, bool DefaultHolder, bool Map>
-class test_main_template<VoidPointer, FloatingPoint, DefaultHolder, Map, Base>
+template<class VoidPointer, bool FloatingPoint, bool DefaultHolder, bool KeyOfValue>
+class test_main_template<VoidPointer, FloatingPoint, DefaultHolder, KeyOfValue, Base>
 {
    public:
    static void execute()
@@ -62,13 +62,13 @@ class test_main_template<VoidPointer, FloatingPoint, DefaultHolder, Map, Base>
       //base
       typedef typename testval_traits_t::base_value_traits  base_hook_t;
       test::test_generic_multiset
-         < rebinder<base_hook_t, FloatingPoint, DefaultHolder, Map>
+         < rebinder<base_hook_t, FloatingPoint, DefaultHolder, KeyOfValue>
          >::test_all();
    }
 };
 
-template<class VoidPointer, bool FloatingPoint, bool DefaultHolder, bool Map>
-class test_main_template<VoidPointer, FloatingPoint, DefaultHolder, Map, Member>
+template<class VoidPointer, bool FloatingPoint, bool DefaultHolder, bool KeyOfValue>
+class test_main_template<VoidPointer, FloatingPoint, DefaultHolder, KeyOfValue, Member>
 {
    public:
    static void execute()
@@ -77,13 +77,13 @@ class test_main_template<VoidPointer, FloatingPoint, DefaultHolder, Map, Member>
       //member
       typedef typename testval_traits_t::member_value_traits member_hook_t;
       test::test_generic_multiset
-         < rebinder<member_hook_t, FloatingPoint, DefaultHolder, Map>
+         < rebinder<member_hook_t, FloatingPoint, DefaultHolder, KeyOfValue>
          >::test_all();
    }
 };
 
-template<class VoidPointer, bool FloatingPoint, bool DefaultHolder, bool Map>
-class test_main_template<VoidPointer, FloatingPoint, DefaultHolder, Map, NonMember>
+template<class VoidPointer, bool FloatingPoint, bool DefaultHolder, bool KeyOfValue>
+class test_main_template<VoidPointer, FloatingPoint, DefaultHolder, KeyOfValue, NonMember>
 {
    public:
    static void execute()
@@ -91,13 +91,13 @@ class test_main_template<VoidPointer, FloatingPoint, DefaultHolder, Map, NonMemb
       typedef testvalue_traits< bs_hooks<VoidPointer> > testval_traits_t;
       //nonmember
       test::test_generic_multiset
-         < rebinder<typename testval_traits_t::nonhook_value_traits, FloatingPoint, DefaultHolder, Map>
+         < rebinder<typename testval_traits_t::nonhook_value_traits, FloatingPoint, DefaultHolder, KeyOfValue>
          >::test_all();
    }
 };
 
 
-template < bool FloatingPoint, bool Map >
+template < bool FloatingPoint, bool KeyOfValue >
 struct test_main_template_bptr
 {
    static void execute()
@@ -107,14 +107,14 @@ struct test_main_template_bptr
 
       bounded_allocator_scope<allocator_type> bounded_scope; (void)bounded_scope;
       test::test_generic_multiset
-         < rebinder< value_traits, FloatingPoint, true, Map>
+         < rebinder< value_traits, FloatingPoint, true, KeyOfValue>
          >::test_all();
    }
 };
 
 int main()
 {
-   //Combinations: VoidPointer x FloatingPoint x DefaultHolder x Map
+   //Combinations: VoidPointer x FloatingPoint x DefaultHolder x KeyOfValue
    //Minimize them selecting different combinations for raw and smart pointers
    //Start with ('false', 'false', 'false') in sets and 'false', 'false', 'true' in multisets
 
@@ -138,7 +138,7 @@ int main()
    //test_main_template<smart_ptr<void>,  true,  true, false>::execute();
    //test_main_template<smart_ptr<void>,  true,  true,  true>::execute();
 
-   //bounded_ptr (bool FloatingPoint, bool Map)
+   //bounded_ptr (bool FloatingPoint, bool KeyOfValue)
    test_main_template_bptr< false, false >::execute();
    //test_main_template_bptr< false,  true >::execute();
    //test_main_template_bptr<  true, false >::execute();

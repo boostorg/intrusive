@@ -319,7 +319,6 @@ void test_unordered<ContainerDefiner>::test_insert(value_cont_type& values, deta
    typedef typename unordered_type::bucket_traits bucket_traits;
    typedef typename unordered_type::bucket_ptr bucket_ptr;
    typedef typename unordered_type::iterator iterator;
-   typedef typename unordered_type::key_type key_type;
    {
       typename unordered_type::bucket_type buckets[sizes::Normal + ExtraBuckets];
       unordered_type testset(bucket_traits(
@@ -352,11 +351,11 @@ void test_unordered<ContainerDefiner>::test_insert(value_cont_type& values, deta
             {  int init_values [] = { 4, 5, 1, 2, 2, 3 };
                TEST_INTRUSIVE_SEQUENCE_MAYBEUNIQUE( init_values, const_testset );  }
 
-            BOOST_TEST (testset.erase(key_type(1)) == 1);
-            BOOST_TEST (testset.erase(key_type(2)) == 2);
-            BOOST_TEST (testset.erase(key_type(3)) == 1);
-            BOOST_TEST (testset.erase(key_type(4)) == 1);
-            BOOST_TEST (testset.erase(key_type(5)) == 1);
+            BOOST_TEST (testset.erase(key_of_int<unordered_type>(1)) == 1);
+            BOOST_TEST (testset.erase(key_of_int<unordered_type>(2)) == 2);
+            BOOST_TEST (testset.erase(key_of_int<unordered_type>(3)) == 1);
+            BOOST_TEST (testset.erase(key_of_int<unordered_type>(4)) == 1);
+            BOOST_TEST (testset.erase(key_of_int<unordered_type>(5)) == 1);
             BOOST_TEST (testset.empty() == true);
 
             //Now with a single bucket
@@ -364,11 +363,11 @@ void test_unordered<ContainerDefiner>::test_insert(value_cont_type& values, deta
             unordered_type testset2(bucket_traits(
                pointer_traits<bucket_ptr>::pointer_to(single_bucket[0]), sizeof(single_bucket)/sizeof(*single_bucket)));
             testset2.insert(&values[0], &values[0] + values.size());
-            BOOST_TEST (testset2.erase(key_type(5)) == 1);
-            BOOST_TEST (testset2.erase(key_type(2)) == 2);
-            BOOST_TEST (testset2.erase(key_type(1)) == 1);
-            BOOST_TEST (testset2.erase(key_type(4)) == 1);
-            BOOST_TEST (testset2.erase(key_type(3)) == 1);
+            BOOST_TEST (testset2.erase(key_of_int<unordered_type>(5)) == 1);
+            BOOST_TEST (testset2.erase(key_of_int<unordered_type>(2)) == 2);
+            BOOST_TEST (testset2.erase(key_of_int<unordered_type>(1)) == 1);
+            BOOST_TEST (testset2.erase(key_of_int<unordered_type>(4)) == 1);
+            BOOST_TEST (testset2.erase(key_of_int<unordered_type>(3)) == 1);
             BOOST_TEST (testset2.empty() == true);
          }
       }
@@ -395,11 +394,11 @@ void test_unordered<ContainerDefiner>::test_insert(value_cont_type& values, deta
             {  int init_values [] = { 1, 2, 2, 3, 4, 5 };
                TEST_INTRUSIVE_SEQUENCE_MAYBEUNIQUE( init_values, const_testset );  }
 
-            BOOST_TEST (testset.erase(key_type(1)) == 1);
-            BOOST_TEST (testset.erase(key_type(2)) == 2);
-            BOOST_TEST (testset.erase(key_type(3)) == 1);
-            BOOST_TEST (testset.erase(key_type(4)) == 1);
-            BOOST_TEST (testset.erase(key_type(5)) == 1);
+            BOOST_TEST (testset.erase(key_of_int<unordered_type>(1)) == 1);
+            BOOST_TEST (testset.erase(key_of_int<unordered_type>(2)) == 2);
+            BOOST_TEST (testset.erase(key_of_int<unordered_type>(3)) == 1);
+            BOOST_TEST (testset.erase(key_of_int<unordered_type>(4)) == 1);
+            BOOST_TEST (testset.erase(key_of_int<unordered_type>(5)) == 1);
             BOOST_TEST (testset.empty() == true);
 
             //Now with a single bucket
@@ -407,11 +406,11 @@ void test_unordered<ContainerDefiner>::test_insert(value_cont_type& values, deta
             unordered_type testset2(bucket_traits(
                pointer_traits<bucket_ptr>::pointer_to(single_bucket[0]), sizeof(single_bucket)/sizeof(*single_bucket)));
             testset2.insert(&values[0], &values[0] + values.size());
-            BOOST_TEST (testset2.erase(key_type(5)) == 1);
-            BOOST_TEST (testset2.erase(key_type(2)) == 2);
-            BOOST_TEST (testset2.erase(key_type(1)) == 1);
-            BOOST_TEST (testset2.erase(key_type(4)) == 1);
-            BOOST_TEST (testset2.erase(key_type(3)) == 1);
+            BOOST_TEST (testset2.erase(key_of_int<unordered_type>(5)) == 1);
+            BOOST_TEST (testset2.erase(key_of_int<unordered_type>(2)) == 2);
+            BOOST_TEST (testset2.erase(key_of_int<unordered_type>(1)) == 1);
+            BOOST_TEST (testset2.erase(key_of_int<unordered_type>(4)) == 1);
+            BOOST_TEST (testset2.erase(key_of_int<unordered_type>(3)) == 1);
             BOOST_TEST (testset2.empty() == true);
          }
       }
