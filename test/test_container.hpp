@@ -433,11 +433,20 @@ void test_common_unordered_and_associative_container(Container & c, Data & d, bo
    BOOST_TEST( sz >= size_type(-1) / 8 );
    BOOST_TEST( Container::suggested_lower_bucket_count(sz) == sz );
    //A supported value is returned unchanged, otherwise the next one is returned
-   BOOST_TEST( Container::suggested_upper_bucket_count(0) == 3u );
-   BOOST_TEST( Container::suggested_upper_bucket_count(3) == 3u );
-   BOOST_TEST( Container::suggested_upper_bucket_count(8) == 11u );
-   BOOST_TEST( Container::suggested_upper_bucket_count(11) == 11u );
-   BOOST_TEST( Container::suggested_upper_bucket_count(12) == 17u );
+   BOOST_IF_CONSTEXPR(Container::power_2_buckets){
+      BOOST_TEST( Container::suggested_upper_bucket_count(0) == 1u );
+      BOOST_TEST( Container::suggested_upper_bucket_count(4) == 4u );
+      BOOST_TEST( Container::suggested_upper_bucket_count(5) == 8u );
+      BOOST_TEST( Container::suggested_upper_bucket_count(16) == 16u );
+      BOOST_TEST( Container::suggested_upper_bucket_count(17) == 32u );
+   }
+   else{
+      BOOST_TEST( Container::suggested_upper_bucket_count(0) == 3u );
+      BOOST_TEST( Container::suggested_upper_bucket_count(3) == 3u );
+      BOOST_TEST( Container::suggested_upper_bucket_count(8) == 11u );
+      BOOST_TEST( Container::suggested_upper_bucket_count(11) == 11u );
+      BOOST_TEST( Container::suggested_upper_bucket_count(12) == 17u );
+   }
    //
    //suggested_lower_bucket_count
    //
@@ -453,13 +462,24 @@ void test_common_unordered_and_associative_container(Container & c, Data & d, bo
    BOOST_TEST( sz <= size_type(-1) / 8 );
    BOOST_TEST( Container::suggested_upper_bucket_count(sz) == sz );
    //A supported value is returned unchanged, otherwise the previous one is returned
-   BOOST_TEST( Container::suggested_lower_bucket_count(3) == 3u );
-   BOOST_TEST( Container::suggested_lower_bucket_count(8) == 7u );
-   BOOST_TEST( Container::suggested_lower_bucket_count(11) == 11u );
-   BOOST_TEST( Container::suggested_lower_bucket_count(12) == 11u );
-   //Minimum fallbacks to the lowest possible value
-   BOOST_TEST( Container::suggested_lower_bucket_count(0) == 3u );
-   BOOST_TEST( Container::suggested_lower_bucket_count(2) == 3u );
+   BOOST_IF_CONSTEXPR(Container::power_2_buckets){
+      BOOST_TEST( Container::suggested_lower_bucket_count(4) == 4u );
+      BOOST_TEST( Container::suggested_lower_bucket_count(7) == 4u );
+      BOOST_TEST( Container::suggested_lower_bucket_count(16) == 16u );
+      BOOST_TEST( Container::suggested_lower_bucket_count(31) == 16u );
+      //Minimum fallbacks to the lowest possible value
+      BOOST_TEST( Container::suggested_lower_bucket_count(0) == 1u );
+      BOOST_TEST( Container::suggested_lower_bucket_count(1) == 1u );
+   }
+   else{
+      BOOST_TEST( Container::suggested_lower_bucket_count(3) == 3u );
+      BOOST_TEST( Container::suggested_lower_bucket_count(8) == 7u );
+      BOOST_TEST( Container::suggested_lower_bucket_count(11) == 11u );
+      BOOST_TEST( Container::suggested_lower_bucket_count(12) == 11u );
+      //Minimum fallbacks to the lowest possible value
+      BOOST_TEST( Container::suggested_lower_bucket_count(0) == 3u );
+      BOOST_TEST( Container::suggested_lower_bucket_count(2) == 3u );
+   }
 }
 
 template< class Container, class Data >

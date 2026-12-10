@@ -640,6 +640,14 @@ struct hashtable_index_ops
          std::size_t s = prime_fmod_size::upper_size_index(n);
          return static_cast<SizeType>(prime_fmod_size::size(s));
       }
+      else BOOST_IF_CONSTEXPR(Power2Buckets){
+         //Smallest power of two bigger or equal than n, or the biggest power of two
+         SizeType p = 1u;
+         while(p < n && p <= SizeType(SizeType(-1) >> 1u)){
+            p = SizeType(p << 1u);
+         }
+         return p;
+      }
       else{
          return prime_list_holder<0>::suggested_upper_bucket_count(n);
       }
@@ -651,6 +659,14 @@ struct hashtable_index_ops
       BOOST_IF_CONSTEXPR(FastmodBuckets){
          std::size_t s = prime_fmod_size::lower_size_index(n);
          return static_cast<SizeType>(prime_fmod_size::size(s));
+      }
+      else BOOST_IF_CONSTEXPR(Power2Buckets){
+         //Biggest power of two smaller or equal than n, or 1
+         SizeType p = 1u;
+         while(p <= SizeType(n >> 1u)){
+            p = SizeType(p << 1u);
+         }
+         return p;
       }
       else{
          return prime_list_holder<0>::suggested_lower_bucket_count(n);
