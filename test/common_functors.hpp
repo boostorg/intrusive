@@ -256,8 +256,10 @@ class tracking_predicate
    {  this->tag_ = o.tag_; this->moved(o); return *this;  }\
 //
 
+//The tracking predicates are final when the compiler supports it: a final class
+//can't be a base class, so the containers must store it as a member.
 template<class Key>
-class tracking_less
+class tracking_less BOOST_FINAL
    : public tracking_predicate< tracking_less<Key> >
 {
    BOOST_INTRUSIVE_TEST_TRACKING_PREDICATE(tracking_less)
@@ -266,7 +268,7 @@ class tracking_less
    {  return a < b;  }
 };
 
-class tracking_priority
+class tracking_priority BOOST_FINAL
    : public tracking_predicate<tracking_priority>
 {
    BOOST_INTRUSIVE_TEST_TRACKING_PREDICATE(tracking_priority)
@@ -276,7 +278,7 @@ class tracking_priority
    {  return priority_compare<>()(t, u);  }
 };
 
-class tracking_hash
+class tracking_hash BOOST_FINAL
    : public tracking_predicate<tracking_hash>
 {
    BOOST_INTRUSIVE_TEST_TRACKING_PREDICATE(tracking_hash)
@@ -286,7 +288,7 @@ class tracking_hash
    {  return hash_value(t);  }
 };
 
-class tracking_equal
+class tracking_equal BOOST_FINAL
    : public tracking_predicate<tracking_equal>
 {
    BOOST_INTRUSIVE_TEST_TRACKING_PREDICATE(tracking_equal)

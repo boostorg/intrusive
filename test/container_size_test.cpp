@@ -43,31 +43,73 @@ struct member_node
    friend std::size_t hash_value(const member_node &) { return 0u; }
 };
 
-//Checks that sizeof(TYPE) is WORDS words. The check depends on W
-//so that it's only evaluated for the supported architectures.
-#define BOOST_INTRUSIVE_TEST_WORDS(TYPE, WORDS) \
-   BOOST_INTRUSIVE_STATIC_ASSERT((sizeof(TYPE) == W*(WORDS)))
+//Final function objects did not compile before, so there is no old layout to keep.
+//Without __declspec(empty_bases), [[msvc::no_unique_address]] does not avoid all the
+//extra words, and the compilers without empty_bases don't have the attribute: the checks
+//are not done in container_size_no_empty_bases_test.cpp.
+#if !defined(BOOST_NO_CXX11_FINAL) && !defined(BOOST_INTRUSIVE_DISABLE_EMPTY_BASES)
+#define BOOST_INTRUSIVE_TEST_FINAL_FUNCTORS
 
-//Checks the size of a container with forward iterators (in words) and the size of its iterators.
-//Each check is in its own scope, as the C++03 emulation of static_assert
-//declares a typedef whose name depends on the line.
-#define BOOST_INTRUSIVE_TEST_FORWARD(TYPE, WORDS, IT_WORDS) \
-   { BOOST_INTRUSIVE_TEST_WORDS(TYPE, WORDS); }\
-   { BOOST_INTRUSIVE_TEST_WORDS(TYPE::iterator, IT_WORDS); }\
-   { BOOST_INTRUSIVE_TEST_WORDS(TYPE::const_iterator, IT_WORDS); }\
-//
+//Empty function objects that can't be a base class
+struct final_less final
+{
+   template<class T>
+   bool operator()(const T &, const T &) const { return false; }
+};
 
-//Checks the size of a container with reverse iterators (in words) and the size of its iterators.
-#define BOOST_INTRUSIVE_TEST_CONTAINER(TYPE, WORDS, IT_WORDS) \
-   BOOST_INTRUSIVE_TEST_FORWARD(TYPE, WORDS, IT_WORDS)\
-   { BOOST_INTRUSIVE_TEST_WORDS(TYPE::reverse_iterator, IT_WORDS); }\
-   { BOOST_INTRUSIVE_TEST_WORDS(TYPE::const_reverse_iterator, IT_WORDS); }\
-//
+struct final_hash final
+{
+   template<class T>
+   std::size_t operator()(const T &) const { return 0u; }
+};
+
+struct final_equal final
+{
+   template<class T>
+   bool operator()(const T &, const T &) const { return true; }
+};
+
+//The containers store a final function object as a member. It takes no space
+//only if the compiler supports [[no_unique_address]]: else each one takes one word
+struct no_unique_address_probe
+{
+   struct empty {};
+   BOOST_ATTRIBUTE_NO_UNIQUE_ADDRESS empty e;
+   void *p;
+};
+
+static const std::size_t final_extra_words = sizeof(no_unique_address_probe) == sizeof(void*) ? 0u : 1u;
+
+#endif   //#if !defined(BOOST_NO_CXX11_FINAL) && !defined(BOOST_INTRUSIVE_DISABLE_EMPTY_BASES)
 
 //W is the word size. 0 means an uncommon architecture whose sizes are not tested
 template<std::size_t W>
 struct test_sizes
 {
+   //Checks that sizeof(T) is Words words. The check depends on W
+   //so that it's only evaluated for the supported architectures.
+   template<class T, std::size_t Words>
+   static void check_words()
+   {  BOOST_INTRUSIVE_STATIC_ASSERT((sizeof(T) == W*Words));  }
+
+   //Checks the size of a container with forward iterators (in words) and the size of its iterators.
+   template<class C, std::size_t Words, std::size_t ItWords>
+   static void check_forward_container_sizes()
+   {
+      check_words<C, Words>();
+      check_words<typename C::iterator, ItWords>();
+      check_words<typename C::const_iterator, ItWords>();
+   }
+
+   //Checks the size of a container with reverse iterators (in words) and the size of its iterators.
+   template<class C, std::size_t Words, std::size_t ItWords>
+   static void check_container_word_sizes()
+   {
+      check_forward_container_sizes<C, Words, ItWords>();
+      check_words<typename C::reverse_iterator, ItWords>();
+      check_words<typename C::const_reverse_iterator, ItWords>();
+   }
+
    static void list_sizes()
    {
       typedef node< list_base_hook<> >                                    value_t;
@@ -75,8 +117,8 @@ struct test_sizes
       typedef node< list_base_hook< link_mode<auto_unlink> > >            avalue_t;
       typedef heap_node_holder< list_node<void*>* >                       holder_t;
 
-      BOOST_INTRUSIVE_TEST_WORDS(list_base_hook<>, 2);
-      BOOST_INTRUSIVE_TEST_WORDS(list_member_hook<>, 2);
+      check_words<list_base_hook<>, 2>();
+      check_words<list_member_hook<>, 2>();
 
       typedef list<value_t>                                                          c1;
       typedef list<value_t, constant_time_size<false> >                              c2;
@@ -86,13 +128,13 @@ struct test_sizes
       typedef list<avalue_t, constant_time_size<false> >                             c5;
       typedef list<value_t, header_holder_type<holder_t> >                           c6;
       typedef list<value_t, constant_time_size<false>, header_holder_type<holder_t> > c7;
-      BOOST_INTRUSIVE_TEST_CONTAINER(c1, 3, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c2, 2, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c3, 3, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c4, 2, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c5, 2, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c6, 2, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c7, 1, 1);
+      check_container_word_sizes<c1, 3, 1>();
+      check_container_word_sizes<c2, 2, 1>();
+      check_container_word_sizes<c3, 3, 1>();
+      check_container_word_sizes<c4, 2, 1>();
+      check_container_word_sizes<c5, 2, 1>();
+      check_container_word_sizes<c6, 2, 1>();
+      check_container_word_sizes<c7, 1, 1>();
    }
 
    static void slist_sizes()
@@ -101,8 +143,8 @@ struct test_sizes
       typedef member_node< slist_member_hook<> >                          mvalue_t;
       typedef heap_node_holder< slist_node<void*>* >                      holder_t;
 
-      BOOST_INTRUSIVE_TEST_WORDS(slist_base_hook<>, 1);
-      BOOST_INTRUSIVE_TEST_WORDS(slist_member_hook<>, 1);
+      check_words<slist_base_hook<>, 1>();
+      check_words<slist_member_hook<>, 1>();
 
       typedef slist<value_t>                                                          c1;
       typedef slist<value_t, constant_time_size<false> >                              c2;
@@ -114,15 +156,15 @@ struct test_sizes
       typedef slist<mvalue_t, member_hook<mvalue_t, slist_member_hook<>, &mvalue_t::hook>
                    , constant_time_size<false> >                                      c8;
       typedef slist<value_t, constant_time_size<false>, header_holder_type<holder_t> > c9;
-      BOOST_INTRUSIVE_TEST_FORWARD(c1, 2, 1);
-      BOOST_INTRUSIVE_TEST_FORWARD(c2, 1, 1);
-      BOOST_INTRUSIVE_TEST_FORWARD(c3, 3, 1);
-      BOOST_INTRUSIVE_TEST_FORWARD(c4, 2, 1);
-      BOOST_INTRUSIVE_TEST_FORWARD(c5, 2, 1);
-      BOOST_INTRUSIVE_TEST_FORWARD(c6, 1, 1);
-      BOOST_INTRUSIVE_TEST_FORWARD(c7, 2, 1);
-      BOOST_INTRUSIVE_TEST_FORWARD(c8, 1, 1);
-      BOOST_INTRUSIVE_TEST_FORWARD(c9, 1, 1);
+      check_forward_container_sizes<c1, 2, 1>();
+      check_forward_container_sizes<c2, 1, 1>();
+      check_forward_container_sizes<c3, 3, 1>();
+      check_forward_container_sizes<c4, 2, 1>();
+      check_forward_container_sizes<c5, 2, 1>();
+      check_forward_container_sizes<c6, 1, 1>();
+      check_forward_container_sizes<c7, 2, 1>();
+      check_forward_container_sizes<c8, 1, 1>();
+      check_forward_container_sizes<c9, 1, 1>();
    }
 
    static void rbtree_sizes()
@@ -132,8 +174,8 @@ struct test_sizes
       typedef member_node< set_member_hook<> >                            mvalue_t;
       typedef heap_node_holder< rbtree_node<void*>* >                     holder_t;
 
-      BOOST_INTRUSIVE_TEST_WORDS(set_base_hook<>, 4);
-      BOOST_INTRUSIVE_TEST_WORDS(set_base_hook< optimize_size<true> >, 3);
+      check_words<set_base_hook<>, 4>();
+      check_words<set_base_hook< optimize_size<true> >, 3>();
 
       typedef set<value_t>                                                            c1;
       typedef set<value_t, constant_time_size<false> >                                c2;
@@ -146,16 +188,20 @@ struct test_sizes
                       , constant_time_size<false> >                                   c8;
       typedef set<value_t, header_holder_type<holder_t> >                             c9;
       typedef set<value_t, constant_time_size<false>, header_holder_type<holder_t> >  c10;
-      BOOST_INTRUSIVE_TEST_CONTAINER(c1,  5, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c2,  4, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c3,  5, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c4,  4, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c5,  4, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c6,  3, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c7,  5, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c8,  4, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c9,  2, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c10, 1, 1);
+      check_container_word_sizes<c1, 5, 1>();
+      check_container_word_sizes<c2, 4, 1>();
+      check_container_word_sizes<c3, 5, 1>();
+      check_container_word_sizes<c4, 4, 1>();
+      check_container_word_sizes<c5, 4, 1>();
+      check_container_word_sizes<c6, 3, 1>();
+      check_container_word_sizes<c7, 5, 1>();
+      check_container_word_sizes<c8, 4, 1>();
+      check_container_word_sizes<c9, 2, 1>();
+      check_container_word_sizes<c10, 1, 1>();
+      #if defined(BOOST_INTRUSIVE_TEST_FINAL_FUNCTORS)
+      typedef set<value_t, compare<final_less> >                                      c11;
+      check_container_word_sizes<c11, 5 + final_extra_words, 1>();
+      #endif
    }
 
    static void avltree_sizes()
@@ -164,19 +210,19 @@ struct test_sizes
       typedef node< avl_set_base_hook< optimize_size<true> > >            ovalue_t;
       typedef heap_node_holder< avltree_node<void*>* >                    holder_t;
 
-      BOOST_INTRUSIVE_TEST_WORDS(avl_set_base_hook<>, 4);
-      BOOST_INTRUSIVE_TEST_WORDS(avl_set_base_hook< optimize_size<true> >, 3);
+      check_words<avl_set_base_hook<>, 4>();
+      check_words<avl_set_base_hook< optimize_size<true> >, 3>();
 
       typedef avl_set<value_t>                                                        c1;
       typedef avl_set<value_t, constant_time_size<false> >                            c2;
       typedef avl_multiset<ovalue_t, constant_time_size<false> >                      c3;
       typedef avl_set<value_t, header_holder_type<holder_t> >                         c4;
       typedef avl_set<value_t, constant_time_size<false>, header_holder_type<holder_t> > c5;
-      BOOST_INTRUSIVE_TEST_CONTAINER(c1, 5, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c2, 4, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c3, 3, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c4, 2, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c5, 1, 1);
+      check_container_word_sizes<c1, 5, 1>();
+      check_container_word_sizes<c2, 4, 1>();
+      check_container_word_sizes<c3, 3, 1>();
+      check_container_word_sizes<c4, 2, 1>();
+      check_container_word_sizes<c5, 1, 1>();
    }
 
    static void bstree_sizes()
@@ -184,7 +230,7 @@ struct test_sizes
       typedef node< bs_set_base_hook<> >                                  value_t;
       typedef member_node< bs_set_member_hook<> >                         mvalue_t;
 
-      BOOST_INTRUSIVE_TEST_WORDS(bs_set_base_hook<>, 3);
+      check_words<bs_set_base_hook<>, 3>();
 
       typedef bs_set<value_t>                                                         c1;
       typedef bs_set<value_t, constant_time_size<false> >                             c2;
@@ -197,16 +243,16 @@ struct test_sizes
       typedef treap_multiset<value_t, constant_time_size<false> >                     c8;
       typedef sg_set<value_t, floating_point<false> >                                 c9;
       typedef sg_multiset<value_t, floating_point<false> >                            c10;
-      BOOST_INTRUSIVE_TEST_CONTAINER(c1,  4, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c2,  3, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c3,  3, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c4,  4, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c5,  3, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c6,  4, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c7,  3, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c8,  3, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c9,  5, 1);
-      BOOST_INTRUSIVE_TEST_CONTAINER(c10, 5, 1);
+      check_container_word_sizes<c1, 4, 1>();
+      check_container_word_sizes<c2, 3, 1>();
+      check_container_word_sizes<c3, 3, 1>();
+      check_container_word_sizes<c4, 4, 1>();
+      check_container_word_sizes<c5, 3, 1>();
+      check_container_word_sizes<c6, 4, 1>();
+      check_container_word_sizes<c7, 3, 1>();
+      check_container_word_sizes<c8, 3, 1>();
+      check_container_word_sizes<c9, 5, 1>();
+      check_container_word_sizes<c10, 5, 1>();
       //Scapegoat trees with floating point store two float values
       typedef sg_set<value_t>                                                         c11;
       BOOST_INTRUSIVE_STATIC_ASSERT((sizeof(c11) == W*5 + sizeof(float)*2));
@@ -219,11 +265,11 @@ struct test_sizes
       typedef node< unordered_set_base_hook< optimize_multikey<true> > >                       mvalue_t;
       typedef member_node< unordered_set_member_hook< store_hash<true>, optimize_multikey<true> > > mmvalue_t;
 
-      BOOST_INTRUSIVE_TEST_WORDS(unordered_set_base_hook<>, 1);
-      BOOST_INTRUSIVE_TEST_WORDS(unordered_set_base_hook< store_hash<true> >, 2);
-      BOOST_INTRUSIVE_TEST_WORDS(unordered_set_base_hook< optimize_multikey<true> >, 2);
+      check_words<unordered_set_base_hook<>, 1>();
+      check_words<unordered_set_base_hook< store_hash<true> >, 2>();
+      check_words<unordered_set_base_hook< optimize_multikey<true> >, 2>();
       typedef unordered_set_base_hook< store_hash<true>, optimize_multikey<true> > hmhook_t;
-      BOOST_INTRUSIVE_TEST_WORDS(hmhook_t, 3);
+      check_words<hmhook_t, 3>();
 
       //Bucket traits (bucket pointer + bucket count) + optional size, cached begin and split count
       typedef unordered_set<value_t>                                                  c1;
@@ -240,18 +286,22 @@ struct test_sizes
          , member_hook<mmvalue_t, unordered_set_member_hook< store_hash<true>, optimize_multikey<true> >, &mmvalue_t::hook>
          , constant_time_size<false> >                                                c11;
       typedef unordered_set<value_t, power_2_buckets<true> >                          c12;
-      BOOST_INTRUSIVE_TEST_FORWARD(c1,  3, 2);
-      BOOST_INTRUSIVE_TEST_FORWARD(c2,  2, 2);
-      BOOST_INTRUSIVE_TEST_FORWARD(c3,  2, 2);
-      BOOST_INTRUSIVE_TEST_FORWARD(c4,  3, 2);
-      BOOST_INTRUSIVE_TEST_FORWARD(c5,  4, 2);
-      BOOST_INTRUSIVE_TEST_FORWARD(c6,  2, 2);
-      BOOST_INTRUSIVE_TEST_FORWARD(c7,  3, 2);   //fastmod_buckets also stores the index of the prime bucket count
-      BOOST_INTRUSIVE_TEST_FORWARD(c8,  2, 2);
-      BOOST_INTRUSIVE_TEST_FORWARD(c9,  2, 2);
-      BOOST_INTRUSIVE_TEST_FORWARD(c10, 4, 2);
-      BOOST_INTRUSIVE_TEST_FORWARD(c11, 2, 2);
-      BOOST_INTRUSIVE_TEST_FORWARD(c12, 3, 2);
+      check_forward_container_sizes<c1, 3, 2>();
+      check_forward_container_sizes<c2, 2, 2>();
+      check_forward_container_sizes<c3, 2, 2>();
+      check_forward_container_sizes<c4, 3, 2>();
+      check_forward_container_sizes<c5, 4, 2>();
+      check_forward_container_sizes<c6, 2, 2>();
+      check_forward_container_sizes<c7, 3, 2>();   //fastmod_buckets also stores the index of the prime bucket count
+      check_forward_container_sizes<c8, 2, 2>();
+      check_forward_container_sizes<c9, 2, 2>();
+      check_forward_container_sizes<c10, 4, 2>();
+      check_forward_container_sizes<c11, 2, 2>();
+      check_forward_container_sizes<c12, 3, 2>();
+      #if defined(BOOST_INTRUSIVE_TEST_FINAL_FUNCTORS)
+      typedef unordered_set<value_t, hash<final_hash>, equal<final_equal> >          c13;
+      check_forward_container_sizes<c13, 3 + 2*final_extra_words, 2>();
+      #endif
    }
 
    static void run()
