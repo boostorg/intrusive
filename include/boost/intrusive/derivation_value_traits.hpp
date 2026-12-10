@@ -53,10 +53,10 @@ struct derivation_value_traits
    static const link_mode_type link_mode = LinkMode;
 
    BOOST_INTRUSIVE_FORCEINLINE static node_ptr to_node_ptr(reference value) BOOST_NOEXCEPT
-   { return node_ptr(&value); }
+   { return pointer_traits<node_ptr>::pointer_to(static_cast<node&>(value)); }
 
    BOOST_INTRUSIVE_FORCEINLINE static const_node_ptr to_node_ptr(const_reference value) BOOST_NOEXCEPT
-   { return const_node_ptr(&value); }
+   { return pointer_traits<const_node_ptr>::pointer_to(static_cast<const node&>(value)); }
 
    BOOST_INTRUSIVE_FORCEINLINE static pointer to_value_ptr(node_ptr n) BOOST_NOEXCEPT
    {
