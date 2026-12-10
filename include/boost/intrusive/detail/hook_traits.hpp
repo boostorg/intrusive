@@ -165,10 +165,16 @@ struct fhtraits
    static const link_mode_type link_mode = hook_type::hooktags::link_mode;
 
    BOOST_INTRUSIVE_FORCEINLINE static node_ptr to_node_ptr(reference value) BOOST_NOEXCEPT
-   {  return static_cast<node*>(boost::movelib::to_raw_pointer(Functor::to_hook_ptr(value)));  }
+   {
+      return pointer_traits<node_ptr>::pointer_to
+         (static_cast<node&>(*boost::movelib::to_raw_pointer(Functor::to_hook_ptr(value))));
+   }
 
    BOOST_INTRUSIVE_FORCEINLINE static const_node_ptr to_node_ptr(const_reference value) BOOST_NOEXCEPT
-   {  return static_cast<const node*>(boost::movelib::to_raw_pointer(Functor::to_hook_ptr(value)));  }
+   {
+      return pointer_traits<const_node_ptr>::pointer_to
+         (static_cast<const node&>(*boost::movelib::to_raw_pointer(Functor::to_hook_ptr(value))));
+   }
 
    BOOST_INTRUSIVE_FORCEINLINE static pointer to_value_ptr(node_ptr n) BOOST_NOEXCEPT
    {  return Functor::to_value_ptr(to_hook_ptr(n));  }
@@ -178,10 +184,10 @@ struct fhtraits
 
    private:
    BOOST_INTRUSIVE_FORCEINLINE static hook_ptr to_hook_ptr(node_ptr n) BOOST_NOEXCEPT
-   {  return hook_ptr(&*static_cast<hook_type*>(&*n));  }
+   {  return pointer_traits<hook_ptr>::pointer_to(static_cast<hook_type&>(*boost::movelib::to_raw_pointer(n)));  }
 
    BOOST_INTRUSIVE_FORCEINLINE static const_hook_ptr to_hook_ptr(const_node_ptr n) BOOST_NOEXCEPT
-   {  return const_hook_ptr(&*static_cast<const hook_type*>(&*n));  }
+   {  return pointer_traits<const_hook_ptr>::pointer_to(static_cast<const hook_type&>(*boost::movelib::to_raw_pointer(n)));  }
 };
 
 
