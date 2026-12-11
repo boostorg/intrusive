@@ -643,12 +643,12 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    //!   controlled destruction of the tree.
    static node_ptr unlink_leftmost_without_rebalance(node_ptr header) BOOST_NOEXCEPT
    {
-      node_ptr leftmost = NodeTraits::get_left(header);
+      const node_ptr leftmost = NodeTraits::get_left(header);
       if (leftmost == header)
          return node_ptr();
-      node_ptr leftmost_parent(NodeTraits::get_parent(leftmost));
-      node_ptr leftmost_right (NodeTraits::get_right(leftmost));
-      bool is_root = leftmost_parent == header;
+      const node_ptr leftmost_parent(NodeTraits::get_parent(leftmost));
+      const node_ptr leftmost_right (NodeTraits::get_right(leftmost));
+      const bool is_root = leftmost_parent == header;
 
       if (leftmost_right){
          NodeTraits::set_parent(leftmost_right, leftmost_parent);
@@ -657,7 +657,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
          if (is_root)
             NodeTraits::set_parent(header, leftmost_right);
          else
-            NodeTraits::set_left(NodeTraits::get_parent(header), leftmost_right);
+            NodeTraits::set_left(leftmost_parent, leftmost_right);
       }
       else if (is_root){
          NodeTraits::set_parent(header, node_ptr());
