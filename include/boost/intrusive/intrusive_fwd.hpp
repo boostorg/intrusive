@@ -750,6 +750,11 @@ struct base_hook;
 template<class T, class NodeTraits, link_mode_type LinkMode = safe_link>
 struct derivation_value_traits;
 
+template< class T, class NodeTraits
+        , typename NodeTraits::node T::* PtrToMember
+        , link_mode_type LinkMode = safe_link>
+struct member_value_traits;
+
 template<class NodeTraits, link_mode_type LinkMode = normal_link>
 struct trivial_value_traits;
 
