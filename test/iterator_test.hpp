@@ -202,11 +202,14 @@ template<class C, class I>
 void test_iterator_forward_functions(C const &c, I const b, I const e)
 {
    typedef typename C::size_type size_type;
+   typedef typename iter_difference<I>::type difference_type;
    {
       size_type i = 0;
       I it = b;
       for(I it2 = b; i != c.size(); ++it, ++i){
          BOOST_TEST(it == it2++);
+         BOOST_TEST(iterator_next(b, difference_type(i)) == it);
+         BOOST_TEST(iterator_unext(b, i) == it);
          I ittmp(it);
          I *iaddr = &ittmp;
          BOOST_TEST(&(++ittmp) == iaddr);
@@ -214,6 +217,8 @@ void test_iterator_forward_functions(C const &c, I const b, I const e)
       }
       BOOST_TEST(i == c.size());
       BOOST_TEST(it == e);
+      BOOST_TEST(iterator_next(b, difference_type(i)) == e);
+      BOOST_TEST(iterator_unext(b, i) == e);
    }
 }
 

@@ -285,7 +285,7 @@ inline InputIt iterator_next(InputIt it, typename iter_difference<InputIt>::type
 }
 
 template<class InputIt>
-inline InputIt iterator_unext(InputIt it, typename iterator_traits<InputIt>::size_type n)
+inline InputIt iterator_unext(InputIt it, typename iter_size<InputIt>::type n)
 {
    (iterator_uadvance)(it, n);
    return it;
