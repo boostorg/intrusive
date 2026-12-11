@@ -12,6 +12,7 @@
 #include <boost/intrusive/list.hpp>
 #include <boost/intrusive/slist.hpp>
 #include <boost/intrusive/set.hpp>
+#include <boost/intrusive/treap_set.hpp>
 #include <boost/intrusive/unordered_set.hpp>
 #include <boost/intrusive/pointer_traits.hpp>
 #include <boost/move/utility_core.hpp>
@@ -44,6 +45,15 @@ class MyClass
 //Copies and moves of the value traits
 int vtraits_copies = 0;
 int vtraits_moves  = 0;
+//If true, the copies and moves of the value traits throw
+bool vtraits_throw = false;
+
+void count_vtraits(int &n)
+{
+   if(vtraits_throw)
+      throw int(0);
+   ++n;
+}
 
 template<class T, class NodeTraits>
 struct stateful_value_traits
@@ -70,17 +80,17 @@ struct stateful_value_traits
    //A move leaves the source equal to the result, as the value traits must do
    stateful_value_traits(const stateful_value_traits &o)
       :  values_(o.values_),  node_array_(o.node_array_)
-   {  ++vtraits_copies;  }
+   {  count_vtraits(vtraits_copies);  }
 
    stateful_value_traits(BOOST_RV_REF(stateful_value_traits) o)
       :  values_(o.values_),  node_array_(o.node_array_)
-   {  ++vtraits_moves;  }
+   {  count_vtraits(vtraits_moves);  }
 
    stateful_value_traits &operator=(BOOST_COPY_ASSIGN_REF(stateful_value_traits) o)
-   {  values_ = o.values_;  node_array_ = o.node_array_;  ++vtraits_copies;  return *this;  }
+   {  count_vtraits(vtraits_copies);  values_ = o.values_;  node_array_ = o.node_array_;  return *this;  }
 
    stateful_value_traits &operator=(BOOST_RV_REF(stateful_value_traits) o)
-   {  values_ = o.values_;  node_array_ = o.node_array_;  ++vtraits_moves;  return *this;  }
+   {  count_vtraits(vtraits_moves);  values_ = o.values_;  node_array_ = o.node_array_;  return *this;  }
 
    node_ptr to_node_ptr (value_type &value) const
    {  return node_array_ + (&value - values_); }
@@ -116,6 +126,9 @@ BOOST_INTRUSIVE_STATIC_ASSERT(( !noexcept(Slist(boost::move_detail::declval<cons
 //Define a set that will store MyClass using the external hook
 typedef stateful_value_traits< MyClass, rbtree_node_traits<void*> > rbtree_traits;
 typedef set<MyClass, value_traits<rbtree_traits> > Set;
+
+//A treap_set uses the same traits as set
+typedef treap_set<MyClass, value_traits<rbtree_traits> > TreapSet;
 
 //uset uses the same traits as slist
 typedef unordered_set<MyClass, value_traits<slist_traits> > Uset;
@@ -158,11 +171,13 @@ struct swap_data
 swap_data<list_node_t>     list_swap_data;
 swap_data<slist_node_t>    slist_swap_data;
 swap_data<rbtree_node_t>   rbtree_swap_data;
+swap_data<rbtree_node_t>   treap_swap_data;
 swap_data<slist_node_t>    uset_swap_data;
 
 void insert_value(List &c, MyClass &v)    {  c.push_back(v);  }
 void insert_value(Slist &c, MyClass &v)   {  c.push_front(v);  }
 void insert_value(Set &c, MyClass &v)     {  c.insert(v);  }
+void insert_value(TreapSet &c, MyClass &v){  c.insert(v);  }
 void insert_value(Uset &c, MyClass &v)    {  c.insert(v);  }
 
 //Checks that the container holds all the elements of "vals" and no other element
@@ -193,7 +208,8 @@ bool refill(Container &c, MyClass *vals)
 bool refill(Uset &, MyClass *)
 {  return true;  }
 
-//Swap must swap also the value traits. Move assignment and move construction
+//Swap must swap also the value traits. If that swap throws, the containers
+//must not change. Move assignment and move construction
 //must move the value traits of the source, whose elements they take: the
 //moved-from container keeps value traits equal to the ones of the destination,
 //so it can hold the same elements
@@ -204,6 +220,24 @@ bool test_swap(Container &a, Container &b, swap_data<Node> &d)
       insert_value(a, d.values1[i]);
       insert_value(b, d.values2[i]);
    }
+   {
+      vtraits_throw = true;
+      bool thrown = false;
+      try{
+         a.swap(b);
+      }
+      catch(int){
+         thrown = true;
+      }
+      vtraits_throw = false;
+      if(!thrown || !holds_values(a, d.values1) || !holds_values(b, d.values2))
+         return false;
+   }
+   //The swap of the value traits is not noexcept
+   #if !defined(BOOST_NO_CXX11_NOEXCEPT)
+   BOOST_INTRUSIVE_STATIC_ASSERT(( !noexcept(a.swap(b)) ));
+   BOOST_INTRUSIVE_STATIC_ASSERT(( !noexcept(swap(a, b)) ));
+   #endif
    a.swap(b);
    if(!holds_values(a, d.values2) || !holds_values(b, d.values1))
       return false;
@@ -305,6 +339,11 @@ int main()
       Set s1(std::less<MyClass>(), rbtree_traits(sd.values1, sd.hooks1));
       Set s2(std::less<MyClass>(), rbtree_traits(sd.values2, sd.hooks2));
       if(!test_swap(s1, s2, sd))  return 1;
+
+      swap_data<rbtree_node_t> &td = treap_swap_data;
+      TreapSet t1(std::less<MyClass>(), TreapSet::priority_compare(), rbtree_traits(td.values1, td.hooks1));
+      TreapSet t2(std::less<MyClass>(), TreapSet::priority_compare(), rbtree_traits(td.values2, td.hooks2));
+      if(!test_swap(t1, t2, td))  return 1;
 
       swap_data<slist_node_t> &ud = uset_swap_data;
       Uset::bucket_type buckets1[SwapElements];

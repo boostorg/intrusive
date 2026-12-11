@@ -433,7 +433,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //!
    //! <b>Complexity</b>: Constant.
    //!
-   //! <b>Throws</b>: If the comparison functor's swap call throws.
+   //! <b>Throws</b>: If the comparison functors' or the value traits' swap call throws.
    //!
    //! <b>Note</b>: Does not affect the validity of iterators and references.
    //!   If value traits are stateful, iterators are invalidated.

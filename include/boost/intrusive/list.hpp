@@ -812,16 +812,20 @@ class BOOST_INTRUSIVE_EMPTY_BASES list_impl
 
    //! <b>Effects</b>: Swaps the elements and the value traits of x and *this.
    //!
-   //! <b>Throws</b>: Nothing.
+   //! <b>Throws</b>: If the swap call of the value traits throws. Then x and *this
+   //!   are not changed.
    //!
    //! <b>Complexity</b>: Constant.
    //!
    //! <b>Note</b>: Does not affect the validity of iterators and references.
    //!   If value traits are stateful, iterators are invalidated.
-   void swap(list_impl& other) BOOST_NOEXCEPT
+   void swap(list_impl& other)
+      BOOST_NOEXCEPT_IF(::boost::move_detail::is_nothrow_swappable<value_traits>::value)
    {
-      node_algorithms::swap_nodes(this->get_root_node(), other.get_root_node());
+      //This can throw
       ::boost::adl_move_swap(this->priv_value_traits(), other.priv_value_traits());
+      //These can't throw
+      node_algorithms::swap_nodes(this->get_root_node(), other.get_root_node());
       this->priv_size_traits().swap(other.priv_size_traits());
    }
 
@@ -1613,7 +1617,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES list_impl
    BOOST_INTRUSIVE_FORCEINLINE friend bool operator>=(const list_impl &x, const list_impl &y)
    {  return !(x < y);  }
 
-   BOOST_INTRUSIVE_FORCEINLINE friend void swap(list_impl &x, list_impl &y) BOOST_NOEXCEPT
+   BOOST_INTRUSIVE_FORCEINLINE friend void swap(list_impl &x, list_impl &y)
+      BOOST_NOEXCEPT_IF(BOOST_NOEXCEPT(x.swap(y)))
    {  x.swap(y);  }
 
    /// @cond
@@ -1734,7 +1739,7 @@ class list
 
    /// @cond
    BOOST_INTRUSIVE_FORCEINLINE friend void swap(list &x, list &y)
-      BOOST_NOEXCEPT
+      BOOST_NOEXCEPT_IF(BOOST_NOEXCEPT(x.swap(y)))
    {  x.swap(y);  }
    /// @endcond
 

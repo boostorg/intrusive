@@ -2913,7 +2913,7 @@ class hashtable_impl
    //! <b>Complexity</b>: Constant.
    //!
    //! <b>Throws</b>: If the swap() call for the comparison or hash functors
-   //!   found using ADL throw. Basic guarantee.
+   //!   or for the value traits found using ADL throw. Basic guarantee.
    //!
    //! <b>Note</b>: Invalidates all iterators. Pointers and references are not invalidated.
    void swap(hashtable_impl& other)
@@ -2925,9 +2925,9 @@ class hashtable_impl
       //These can throw
       ::boost::adl_move_swap(this->priv_equal(),  other.priv_equal());
       ::boost::adl_move_swap(this->priv_hasher(), other.priv_hasher());
+      ::boost::adl_move_swap(this->priv_value_traits(), other.priv_value_traits());
       //These can't throw
       ::boost::adl_move_swap(this->priv_bucket_traits(), other.priv_bucket_traits());
-      ::boost::adl_move_swap(this->priv_value_traits(), other.priv_value_traits());
       this->priv_swap_cache(other);
       this->priv_size_traits().swap(other.priv_size_traits());
       this->priv_split_traits().swap(other.priv_split_traits());

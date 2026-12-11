@@ -1287,7 +1287,7 @@ class bstree_impl
    //!
    //! <b>Complexity</b>: Constant.
    //!
-   //! <b>Throws</b>: If the comparison functor's swap call throws.
+   //! <b>Throws</b>: If the comparison functor's or the value traits' swap call throws.
    //!
    //! <b>Note</b>: Does not affect the validity of iterators and references.
    //!   If value traits are stateful, iterators are invalidated.
@@ -1295,11 +1295,11 @@ class bstree_impl
       BOOST_NOEXCEPT_IF(::boost::move_detail::is_nothrow_swappable<key_compare>::value &&
                         ::boost::move_detail::is_nothrow_swappable<value_traits>::value)
    {
-      //This can throw
+      //These can throw
       ::boost::adl_move_swap(this->get_comp(), other.get_comp());
+      ::boost::adl_move_swap(this->get_value_traits(), other.get_value_traits());
       //These can't throw
       node_algorithms::swap_tree(this->header_ptr(), node_ptr(other.header_ptr()));
-      ::boost::adl_move_swap(this->get_value_traits(), other.get_value_traits());
       this->sz_traits().swap(other.sz_traits());
    }
 
