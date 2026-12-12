@@ -577,7 +577,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //!   by key_comp().
    //!
    //! <b>Throws</b>: If the internal key_compare or priority_compare functions throw.
-   //!   Strong guarantee.
+   //!   Basic guarantee: the elements inserted before the exception stay inserted.
    //!
    //! <b>Note</b>: Does not affect the validity of iterators and references.
    //!   No copy-constructors are called.
@@ -645,7 +645,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //!   by key_comp().
    //!
    //! <b>Throws</b>: If the internal key_compare or priority_compare functions throw.
-   //!   Strong guarantee.
+   //!   Basic guarantee: the elements inserted before the exception stay inserted.
    //!
    //! <b>Note</b>: Does not affect the validity of iterators and references.
    //!   No copy-constructors are called.
@@ -966,7 +966,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //! <b>Complexity</b>: Average complexity for erase range is at most
    //!   O(log(size() + N)), where N is the number of elements in the range.
    //!
-   //! <b>Throws</b>: if the internal priority_compare function throws. Strong guarantee.
+   //! <b>Throws</b>: if the internal priority_compare function throws.
+   //!   Basic guarantee: the elements erased before the exception stay erased.
    //!
    //! <b>Note</b>: Invalidates the iterators (but not the references)
    //!    to the erased elements. No destructors are called.
@@ -980,7 +981,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //! <b>Complexity</b>: O(log(size() + N).
    //!
    //! <b>Throws</b>: if the internal key_compare or priority_compare functions throw.
-   //!   Strong guarantee.
+   //!   Basic guarantee: the elements erased before the exception stay erased.
    //!
    //! <b>Note</b>: Invalidates the iterators (but not the references)
    //!    to the erased elements. No destructors are called.
@@ -1046,7 +1047,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //! <b>Complexity</b>: Average complexity for erase range is at most
    //!   O(log(size() + N)), where N is the number of elements in the range.
    //!
-   //! <b>Throws</b>: if the internal priority_compare function throws. Strong guarantee.
+   //! <b>Throws</b>: if the internal priority_compare function throws.
+   //!   Basic guarantee: the elements erased before the exception stay erased.
    //!
    //! <b>Note</b>: Invalidates the iterators
    //!    to the erased elements.
@@ -1064,8 +1066,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //!
    //! <b>Complexity</b>: O(log(size() + N).
    //!
-   //! <b>Throws</b>: if the priority_compare function throws then weak guarantee and heap invariants are broken.
-   //!   The safest thing would be to clear or destroy the container.
+   //! <b>Throws</b>: if the priority_compare function throws.
+   //!   Basic guarantee: the elements erased before the exception stay erased.
    //!
    //! <b>Note</b>: Invalidates the iterators (but not the references)
    //!    to the erased elements. No destructors are called.
@@ -1089,8 +1091,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //!
    //! <b>Complexity</b>: O(log(size() + N).
    //!
-   //! <b>Throws</b>: if the priority_compare function throws then weak guarantee and heap invariants are broken.
-   //!   The safest thing would be to clear or destroy the container.
+   //! <b>Throws</b>: if the priority_compare function throws.
+   //!   Basic guarantee: the elements erased before the exception stay erased.
    //!
    //! <b>Note</b>: Invalidates the iterators
    //!    to the erased elements.
