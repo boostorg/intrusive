@@ -148,11 +148,12 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    static const bool stateful_value_traits   = implementation_defined::stateful_value_traits;
    static const bool safemode_or_autounlink = is_safe_autounlink<value_traits::link_mode>::value;
 
-   typedef detail::key_nodeptr_comp<priority_compare, value_traits, priority_of_value> prio_node_prio_comp_t;
+   typedef detail::key_nodeptr_comp<const priority_compare, value_traits, priority_of_value> prio_node_prio_comp_t;
 
+   //The result refers to priopriocomp: it must be used while priopriocomp exists
    template<class PrioPrioComp>
-   BOOST_INTRUSIVE_FORCEINLINE detail::key_nodeptr_comp<PrioPrioComp, value_traits, priority_of_value> prio_node_prio_comp(PrioPrioComp priopriocomp) const
-   {  return detail::key_nodeptr_comp<PrioPrioComp, value_traits, priority_of_value>(priopriocomp, &this->get_value_traits());  }
+   BOOST_INTRUSIVE_FORCEINLINE detail::key_nodeptr_comp<const PrioPrioComp, value_traits, priority_of_value> prio_node_prio_comp(const PrioPrioComp &priopriocomp) const
+   {  return detail::key_nodeptr_comp<const PrioPrioComp, value_traits, priority_of_value>(priopriocomp, &this->get_value_traits());  }
 
    /// @cond
    private:
@@ -1221,7 +1222,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    template <class ExtraChecker>
    void check(ExtraChecker extra_checker) const
    {
-      typedef detail::key_nodeptr_comp<priority_compare, value_traits, priority_of_value> nodeptr_prio_comp_t;
+      typedef detail::key_nodeptr_comp<const priority_compare, value_traits, priority_of_value> nodeptr_prio_comp_t;
       tree_type::check(detail::treap_node_extra_checker
          <ValueTraits, nodeptr_prio_comp_t, ExtraChecker>
             (this->prio_node_prio_comp(this->priv_pcomp()), extra_checker));

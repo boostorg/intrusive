@@ -626,12 +626,12 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
 
    template<class KeyTypeKeyCompare>
    struct key_node_comp_ret
-   {  typedef detail::key_nodeptr_comp<KeyTypeKeyCompare, value_traits, key_of_value> type;  };
+   {  typedef detail::key_nodeptr_comp<const KeyTypeKeyCompare, value_traits, key_of_value> type;  };
 
    template<class KeyTypeKeyCompare>
    BOOST_INTRUSIVE_FORCEINLINE typename key_node_comp_ret<KeyTypeKeyCompare>::type key_node_comp(const KeyTypeKeyCompare &comp) const
    {
-      return detail::key_nodeptr_comp<KeyTypeKeyCompare, value_traits, key_of_value>(comp, &this->get_value_traits());
+      return detail::key_nodeptr_comp<const KeyTypeKeyCompare, value_traits, key_of_value>(comp, &this->get_value_traits());
    }
 
    //find
@@ -2396,8 +2396,8 @@ class bstree_impl
    template <class ExtraChecker>
    void check(ExtraChecker extra_checker) const
    {
-      typedef detail::key_nodeptr_comp<key_compare, value_traits, key_of_value> nodeptr_comp_t;
-      nodeptr_comp_t nodeptr_comp(this->key_comp(), &this->get_value_traits());
+      typedef detail::key_nodeptr_comp<const key_compare, value_traits, key_of_value> nodeptr_comp_t;
+      nodeptr_comp_t nodeptr_comp(this->get_comp().key_comp(), &this->get_value_traits());
       typedef typename get_node_checker<AlgoType, ValueTraits, nodeptr_comp_t, ExtraChecker>::type node_checker_t;
       typename node_checker_t::return_type checker_return;
       node_algorithms::check(this->header_ptr(), node_checker_t(nodeptr_comp, extra_checker), checker_return);

@@ -31,6 +31,29 @@ namespace boost {
 namespace intrusive {
 namespace detail {
 
+//Calls a comparison object through a reference, so that key_nodeptr_comp and
+//its copies do not copy the comparison object. If KeyTypeKeyCompare is const,
+//only the const operator() of the comparison object is called. It is not
+//assignable, as key_nodeptr_comp.
+template<class KeyTypeKeyCompare>
+class key_nodeptr_comp_ref
+{
+   KeyTypeKeyCompare &comp_;
+
+   public:
+   BOOST_INTRUSIVE_FORCEINLINE explicit key_nodeptr_comp_ref(KeyTypeKeyCompare &kcomp) BOOST_NOEXCEPT
+      :  comp_(kcomp)
+   {}
+
+   template<class T1>
+   BOOST_INTRUSIVE_FORCEINLINE bool operator()(const T1 &t1) const
+   {  return comp_(t1);  }
+
+   template<class T1, class T2>
+   BOOST_INTRUSIVE_FORCEINLINE bool operator()(const T1 &t1, const T2 &t2) const
+   {  return comp_(t1, t2);  }
+};
+
 template < class KeyTypeKeyCompare
          , class ValueTraits
          , class KeyOfValue
@@ -46,12 +69,24 @@ struct key_nodeptr_comp_types
             , detail::identity<value_type>
             , KeyOfValue
             >::type                                      key_of_value;
+   typedef typename remove_const<KeyTypeKeyCompare>::type  key_compare_nc;
+   //An empty comparison object is copied (it uses no space). A function pointer
+   //is copied (a reference to it would add an indirection). Other comparison
+   //objects are called through a reference: the comparison object must exist
+   //while key_nodeptr_comp and its copies are used.
+   typedef typename detail::if_c
+            < is_empty<key_compare_nc>::value || ::boost::move_detail::is_pointer<key_compare_nc>::value
+            , key_compare_nc
+            , key_nodeptr_comp_ref<KeyTypeKeyCompare>
+            >::type                                      stored_compare;
    typedef tree_value_compare
-      <typename ValueTraits::pointer, KeyTypeKeyCompare, key_of_value>      base_t;
+      <typename ValueTraits::pointer, stored_compare, key_of_value>         base_t;
 };
 
 //This function object transforms a key comparison type to
 //a function that can compare nodes or nodes with nodes or keys.
+//KeyTypeKeyCompare is const for the comparison objects of the containers:
+//they are not modified, so their const operator() is used.
 template < class KeyTypeKeyCompare
          , class ValueTraits
          , class KeyOfValue = void
@@ -70,6 +105,7 @@ public:
    typedef typename types_t::node_ptr              node_ptr;
    typedef typename types_t::const_node_ptr        const_node_ptr;
    typedef typename types_t::base_t                base_t;
+   typedef typename types_t::stored_compare        stored_compare;
    typedef typename types_t::key_of_value          key_of_value;
 
    template <class P1>
@@ -85,8 +121,8 @@ public:
    BOOST_INTRUSIVE_FORCEINLINE base_t &base()
    {  return *this; }
 
-   BOOST_INTRUSIVE_FORCEINLINE key_nodeptr_comp(const KeyTypeKeyCompare &kcomp, const ValueTraits *traits)
-      :  base_t(kcomp), traits_(traits)
+   BOOST_INTRUSIVE_FORCEINLINE key_nodeptr_comp(KeyTypeKeyCompare &kcomp, const ValueTraits *traits)
+      :  base_t(stored_compare(kcomp)), traits_(traits)
    {}
 
    //pred(pnode)
