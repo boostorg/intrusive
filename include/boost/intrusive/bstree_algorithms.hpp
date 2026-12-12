@@ -1731,12 +1731,18 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
          #endif
       ) BOOST_NOEXCEPT
    {
-      node_ptr prev(pos);
-      if(pos != NodeTraits::get_left(header))
-         prev = base_type::prev_node(pos);
-      bool link_left = unique(header) || !NodeTraits::get_left(pos);
+      //If "pos" has a left child (for the header, the leftmost node), the new node
+      //is linked as the right child of the previous node of "pos".
+      const node_ptr pos_left(NodeTraits::get_left(pos));
+      bool link_left = unique(header) || !pos_left;
       commit_data.link_left = link_left;
-      commit_data.node = link_left ? pos : prev;
+      if(link_left){
+         commit_data.node = pos;
+      }
+      else{
+         //The previous node of the header is the rightmost node
+         commit_data.node = pos == header ? NodeTraits::get_right(header) : base_type::maximum(pos_left);
+      }
       if(pdepth){
          *pdepth = commit_data.node == header ? 0 : depth(commit_data.node) + 1;
       }
