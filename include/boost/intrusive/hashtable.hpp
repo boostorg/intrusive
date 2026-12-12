@@ -3118,17 +3118,7 @@ class hashtable_impl
       , KeyHasher hash_func
       , KeyEqual equal_func
       , insert_commit_data &commit_data)
-   {
-      const std::size_t h = hash_func(key);
-      const std::size_t bn = this->priv_hash_to_nbucket(h);
-
-      commit_data.bucket_idx = bn;
-      commit_data.set_hash(h);
-
-      bucket_ptr bp = this->priv_bucket_ptr(bn);
-      siterator const s = this->priv_find_in_bucket(*bp, key, equal_func, h);
-      return std::pair<iterator, bool>(this->build_iterator(s, bp), s == this->priv_end_sit());
-   }
+   {  return this->priv_insert_unique_check(key, hash_func, equal_func, commit_data);  }
 
    //! <b>Effects</b>: Checks if a value can be inserted in the container, using
    //!   a user provided key instead of the value itself.
@@ -3159,7 +3149,7 @@ class hashtable_impl
    //!   After a successful rehashing insert_commit_data remains valid.
    inline std::pair<iterator, bool> insert_unique_check
       ( const key_type &key, insert_commit_data &commit_data)
-   {  return this->insert_unique_check(key, this->priv_hasher(), this->priv_equal(), commit_data);  }
+   {  return this->priv_insert_unique_check(key, this->priv_hasher(), this->priv_equal(), commit_data);  }
 
    //! <b>Requires</b>: value must be an lvalue of type value_type. commit_data
    //!   must have been obtained from a previous call to the matching check function.
@@ -3292,7 +3282,7 @@ class hashtable_impl
    //!    to the erased elements. No destructors are called.
    template<class KeyType, class KeyHasher, class KeyEqual>
    BOOST_INTRUSIVE_FORCEINLINE size_type erase(const KeyType& key, KeyHasher hash_func, KeyEqual equal_func)
-   {  return this->erase_and_dispose(key, hash_func, equal_func, detail::null_disposer()); }
+   {  return this->priv_erase_and_dispose(key, hash_func, equal_func, detail::null_disposer(), detail::bool_<false>());  }
 
    //! <b>Requires</b>: Disposer::operator()(pointer) and the copy and move
    //!   constructors of Disposer shouldn't throw.
@@ -3476,7 +3466,7 @@ class hashtable_impl
    //!
    //! <b>Throws</b>: If the internal hasher or the equality functor throws.
    BOOST_INTRUSIVE_FORCEINLINE iterator find(const key_type &key)
-   {  return this->find(key, this->priv_hasher(), this->priv_equal());   }
+   {  return this->priv_find_iterator(key, this->priv_hasher(), this->priv_equal());   }
 
    //! <b>Requires</b>: "hash_func" must be a hash function that induces
    //!   the same hash values as the stored hasher. The difference is that
@@ -3499,12 +3489,7 @@ class hashtable_impl
    //!   key type. Usually this key is part of the value_type.
    template<class KeyType, class KeyHasher, class KeyEqual>
    iterator find(const KeyType &key, KeyHasher hash_func, KeyEqual equal_func)
-   {
-      std::size_t h = hash_func(key);
-      bucket_ptr bp = this->priv_hash_to_bucket_ptr(h);
-      siterator s = this->priv_find_in_bucket(*bp, key, equal_func, h);
-      return this->build_iterator(s, bp);
-   }
+   {  return this->priv_find_iterator(key, hash_func, equal_func);   }
 
    //! <b>Effects</b>: Finds a const_iterator to the first element whose key is
    //!   "key" or end() if that element does not exist.
@@ -3513,7 +3498,7 @@ class hashtable_impl
    //!
    //! <b>Throws</b>: If the internal hasher or the equality functor throws.
    BOOST_INTRUSIVE_FORCEINLINE const_iterator find(const key_type &key) const
-   {  return this->find(key, this->priv_hasher(), this->priv_equal());   }
+   {  return this->priv_find_iterator(key, this->priv_hasher(), this->priv_equal());   }
 
    //! <b>Requires</b>: "hash_func" must be a hash function that induces
    //!   the same hash values as the stored hasher. The difference is that
@@ -3537,12 +3522,7 @@ class hashtable_impl
    template<class KeyType, class KeyHasher, class KeyEqual>
    const_iterator find
       (const KeyType &key, KeyHasher hash_func, KeyEqual equal_func) const
-   {
-      std::size_t h = hash_func(key);
-      bucket_ptr bp = this->priv_hash_to_bucket_ptr(h);
-      siterator s = this->priv_find_in_bucket(*bp, key, equal_func, h);
-      return this->build_const_iterator(s, bp);
-   }
+   {  return this->priv_find_iterator(key, hash_func, equal_func);   }
 
    //! <b>Effects</b>: Returns a range containing all elements with the given key.
    //!   Returns std::make_pair(this->end(), this->end()) if no such
@@ -4347,9 +4327,42 @@ class hashtable_impl
    }
 
    template<class KeyType, class KeyHasher, class KeyEqual>
+   std::pair<iterator, bool> priv_insert_unique_check
+      (const KeyType &key, KeyHasher &hash_func, KeyEqual &equal_func, insert_commit_data &commit_data)
+   {
+      const std::size_t h = hash_func(key);
+      const std::size_t bn = this->priv_hash_to_nbucket(h);
+
+      commit_data.bucket_idx = bn;
+      commit_data.set_hash(h);
+
+      bucket_ptr bp = this->priv_bucket_ptr(bn);
+      siterator const s = this->priv_find_in_bucket(*bp, key, equal_func, h);
+      return std::pair<iterator, bool>(this->build_iterator(s, bp), s == this->priv_end_sit());
+   }
+
+   template<class KeyType, class KeyHasher, class KeyEqual>
+   iterator priv_find_iterator(const KeyType &key, KeyHasher &hash_func, KeyEqual &equal_func)
+   {
+      std::size_t h = hash_func(key);
+      bucket_ptr bp = this->priv_hash_to_bucket_ptr(h);
+      siterator s = this->priv_find_in_bucket(*bp, key, equal_func, h);
+      return this->build_iterator(s, bp);
+   }
+
+   template<class KeyType, class KeyHasher, class KeyEqual>
+   const_iterator priv_find_iterator(const KeyType &key, KeyHasher &hash_func, KeyEqual &equal_func) const
+   {
+      std::size_t h = hash_func(key);
+      bucket_ptr bp = this->priv_hash_to_bucket_ptr(h);
+      siterator s = this->priv_find_in_bucket(*bp, key, equal_func, h);
+      return this->build_const_iterator(s, bp);
+   }
+
+   template<class KeyType, class KeyHasher, class KeyEqual>
    siterator priv_find  //In case it is not found previt is priv_end_sit()
-      ( const KeyType &key,  KeyHasher hash_func
-      , KeyEqual equal_func, size_type &bucket_number, std::size_t &h, siterator &previt) const
+      ( const KeyType &key,  KeyHasher &hash_func
+      , KeyEqual &equal_func, size_type &bucket_number, std::size_t &h, siterator &previt) const
    {
       h = hash_func(key);
 
@@ -4375,7 +4388,7 @@ class hashtable_impl
 
    template<class KeyType, class KeyEqual>
    siterator priv_find_in_bucket  //In case it is not found previt is priv_end_sit()
-      (bucket_type &b, const KeyType& key, KeyEqual equal_func, const std::size_t h) const
+      (bucket_type &b, const KeyType& key, KeyEqual &equal_func, const std::size_t h) const
    {
       siterator it(node_ops_t::sit_begin(b));
       siterator const endit(node_ops_t::sit_end(b));
@@ -4391,12 +4404,12 @@ class hashtable_impl
 
    template<class KeyType, class KeyEqual>
    inline bool priv_is_value_equal_to_key
-      (const value_type &v, const std::size_t h, const KeyType &key, KeyEqual equal_func, detail::true_) const //compare_hash
+      (const value_type &v, const std::size_t h, const KeyType &key, KeyEqual &equal_func, detail::true_) const //compare_hash
    {  return this->priv_stored_or_compute_hash(v, store_hash_t()) == h && equal_func(key, key_of_value()(v));  }
 
    template<class KeyType, class KeyEqual>
    inline bool priv_is_value_equal_to_key
-      (const value_type& v, const std::size_t , const KeyType& key, KeyEqual equal_func, detail::false_) const //compare_hash
+      (const value_type& v, const std::size_t , const KeyType& key, KeyEqual &equal_func, detail::false_) const //compare_hash
    {  return equal_func(key, key_of_value()(v));   }
 
    //return previous iterator to the next equal range group in case
@@ -4420,7 +4433,7 @@ class hashtable_impl
    //If Unique, at most one element is equivalent to key.
    template<class KeyType, class KeyHasher, class KeyEqual, bool Unique>
    siterator priv_find_range
-      ( const KeyType &key, KeyHasher hash_func, KeyEqual equal_func, detail::bool_<Unique>
+      ( const KeyType &key, KeyHasher &hash_func, KeyEqual &equal_func, detail::bool_<Unique>
       , size_type &bucket_number, siterator &previt, siterator &last, std::size_t *pcnt) const
    {
       std::size_t h;
@@ -4451,8 +4464,8 @@ class hashtable_impl
 
    //If Unique, at most one element is equivalent to key
    template<class KeyType, class KeyHasher, class KeyEqual, class Disposer, bool Unique>
-   size_type priv_erase_and_dispose(const KeyType& key, KeyHasher hash_func
-                              ,KeyEqual equal_func, Disposer disposer, detail::bool_<Unique> unique_tag)
+   size_type priv_erase_and_dispose(const KeyType& key, KeyHasher &hash_func
+                              ,KeyEqual &equal_func, Disposer disposer, detail::bool_<Unique> unique_tag)
    {
       size_type bucket_num;
       siterator prev, last;
@@ -4480,8 +4493,8 @@ class hashtable_impl
    template<class KeyType, class KeyHasher, class KeyEqual, bool Unique>
    std::pair<siterator, siterator> priv_local_equal_range
       ( const KeyType &key
-      , KeyHasher hash_func
-      , KeyEqual equal_func
+      , KeyHasher &hash_func
+      , KeyEqual &equal_func
       , size_type &found_bucket
       , size_type &cnt
       , detail::bool_<Unique> unique_tag) const  //If Unique, at most one element is equivalent to key
@@ -4513,8 +4526,8 @@ class hashtable_impl
    template<class KeyType, class KeyHasher, class KeyEqual, bool Unique>
    priv_equal_range_result priv_equal_range
       ( const KeyType &key
-      , KeyHasher hash_func
-      , KeyEqual equal_func
+      , KeyHasher &hash_func
+      , KeyEqual &equal_func
       , detail::bool_<Unique> unique_tag) const
    {
       //Avoid false GCC -Wmaybe-uninitialized warning

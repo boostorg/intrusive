@@ -77,11 +77,11 @@ class unordered_set_impl
    private:
    typedef hashtable_impl<ValueTraits, VoidOrKeyOfValue, VoidOrKeyHash, VoidOrKeyEqual, BucketTraits, SizeType, BoolFlags|hash_bool_flags::unique_keys_pos> table_type;
 
-   template<class Iterator, class MaybeConstThis, class KeyType, class KeyHasher, class KeyEqual>
-   static std::pair<Iterator,Iterator> priv_equal_range(MaybeConstThis &c, const KeyType& key, KeyHasher hash_func, KeyEqual equal_func)
+   //it is the result of find(key): the range is empty or has one element
+   template<class Iterator, class MaybeConstThis>
+   static std::pair<Iterator,Iterator> priv_equal_range(MaybeConstThis &c, const Iterator it)
    {
-      Iterator const it = c.find(key, hash_func, equal_func);
-      std::pair<Iterator,Iterator> ret(it, it);      
+      std::pair<Iterator,Iterator> ret(it, it);
       if(it != c.end())
          ++ret.second;
       return ret;
@@ -311,24 +311,24 @@ class unordered_set_impl
    #endif
 
    //! @copydoc ::boost::intrusive::hashtable::equal_range(const key_type&)
-   BOOST_INTRUSIVE_FORCEINLINE std::pair<iterator,iterator> equal_range(const key_type &key)
-   {  return this->equal_range(key, this->hash_function(), this->key_eq());  }
+   std::pair<iterator,iterator> equal_range(const key_type &key)
+   {  return this->priv_equal_range(*this, this->find(key));  }
 
    //! @copydoc ::boost::intrusive::hashtable::equal_range(const KeyType &,KeyHasher,KeyEqual)
    template<class KeyType, class KeyHasher, class KeyEqual>
-   BOOST_INTRUSIVE_FORCEINLINE std::pair<iterator,iterator> equal_range(const KeyType& key, KeyHasher hash_func, KeyEqual equal_func)
-   {  return this->priv_equal_range<iterator>(*this, key, hash_func, equal_func); }
+   std::pair<iterator,iterator> equal_range(const KeyType& key, KeyHasher hash_func, KeyEqual equal_func)
+   {  return this->priv_equal_range(*this, this->find(key, hash_func, equal_func));  }
 
    //! @copydoc ::boost::intrusive::hashtable::equal_range(const key_type&)const
-   BOOST_INTRUSIVE_FORCEINLINE std::pair<const_iterator, const_iterator>
+   std::pair<const_iterator, const_iterator>
       equal_range(const key_type &key) const
-   {  return this->equal_range(key, this->hash_function(), this->key_eq());  }
+   {  return this->priv_equal_range(*this, this->find(key));  }
 
    //! @copydoc ::boost::intrusive::hashtable::equal_range(const KeyType &,KeyHasher,KeyEqual)const
    template<class KeyType, class KeyHasher, class KeyEqual>
-   BOOST_INTRUSIVE_FORCEINLINE std::pair<const_iterator, const_iterator>
+   std::pair<const_iterator, const_iterator>
       equal_range(const KeyType& key, KeyHasher hash_func, KeyEqual equal_func) const
-   {  return this->priv_equal_range<const_iterator>(*this, key, hash_func, equal_func); }
+   {  return this->priv_equal_range(*this, this->find(key, hash_func, equal_func));  }
 
    #if defined(BOOST_INTRUSIVE_DOXYGEN_INVOKED)
    //! @copydoc ::boost::intrusive::hashtable::iterator_to(reference)
