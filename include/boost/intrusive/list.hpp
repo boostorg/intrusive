@@ -133,7 +133,7 @@ struct list_node_ops
    //Transfers all the nodes of the list with header x before p
    static void splice_all(node_ptr p, SizeTraits &sz, node_ptr x, SizeTraits &xsz) BOOST_NOEXCEPT
    {
-      if(!node_algorithms::unique(x)){
+      if(!node_algorithms::is_empty(x)){
          node_algorithms::transfer(p, NodeTraits::get_next(x), x);
          sz.increase(xsz.get_size());
          xsz.set_size(size_type(0));
@@ -283,7 +283,7 @@ class list_node_base
    {  return node_ops::size(this->get_root_node(), this->priv_size_traits());   }
 
    BOOST_INTRUSIVE_FORCEINLINE bool empty() const BOOST_NOEXCEPT
-   {  return node_algorithms::unique(this->get_root_node());   }
+   {  return node_algorithms::is_empty(this->get_root_node());   }
 
    BOOST_INTRUSIVE_FORCEINLINE void clear() BOOST_NOEXCEPT
    {  node_ops::clear(this->get_root_node(), this->priv_size_traits());   }
