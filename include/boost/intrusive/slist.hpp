@@ -622,8 +622,9 @@ struct slist_bool_flags
 //! function called "previous" to compute the previous iterator of a given iterator.
 //! This function has linear complexity. To improve the usability esp. with
 //! the '*_after' functions, ++end() == begin() and previous(begin()) == end()
-//! are defined. An new special function "before_begin()" is defined, which returns
-//! an iterator that points one less the beginning of the list: ++before_begin() == begin()
+//! are defined if linear<> is false. A new special function "before_begin()" is
+//! defined, which returns an iterator that points one less the beginning of the
+//! list: ++before_begin() == begin()
 #if defined(BOOST_INTRUSIVE_DOXYGEN_INVOKED)
 template<class T, class ...Options>
 #else
@@ -1287,7 +1288,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES slist_impl
    }
 
    //! <b>Requires</b>: value must be an lvalue and prev_p must point to an element
-   //!   contained by the list or to end().
+   //!   contained by the list, to before_begin() or, if linear<> is false, to end().
    //!
    //! <b>Effects</b>: Inserts the value after the position pointed by prev_p.
    //!    No copy constructor is called.
@@ -1310,7 +1311,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES slist_impl
 
    //! <b>Requires</b>: Dereferencing iterator must yield
    //!   an lvalue of type value_type and prev_p must point to an element
-   //!   contained by the list or to the end node.
+   //!   contained by the list, to before_begin() or, if linear<> is false, to end().
    //!
    //! <b>Effects</b>: Inserts the [f, l)
    //!   after the position prev_p.
