@@ -85,7 +85,7 @@ public:
    BOOST_INTRUSIVE_FORCEINLINE base_t &base()
    {  return *this; }
 
-   BOOST_INTRUSIVE_FORCEINLINE key_nodeptr_comp(KeyTypeKeyCompare kcomp, const ValueTraits *traits)
+   BOOST_INTRUSIVE_FORCEINLINE key_nodeptr_comp(const KeyTypeKeyCompare &kcomp, const ValueTraits *traits)
       :  base_t(kcomp), traits_(traits)
    {}
 

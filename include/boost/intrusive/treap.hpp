@@ -528,7 +528,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
          ( node_algorithms::insert_equal_upper_bound
             ( this->tree_type::header_ptr()
             , to_insert
-            , this->key_node_comp(this->key_comp())
+            , this->key_node_comp(this->get_comp().key_comp())
             , this->prio_node_prio_comp(this->priv_pcomp()))
          , this->priv_value_traits_ptr());
       this->tree_type::sz_traits().increment();
@@ -558,7 +558,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
             ( this->tree_type::header_ptr()
             , hint.pointed_node()
             , to_insert
-            , this->key_node_comp(this->key_comp())
+            , this->key_node_comp(this->get_comp().key_comp())
             , this->prio_node_prio_comp(this->priv_pcomp()))
          , this->priv_value_traits_ptr());
       this->tree_type::sz_traits().increment();
@@ -1169,7 +1169,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
          it = node_algorithms::next_node(it);
 
          if( node_algorithms::transfer_unique
-               ( this->header_ptr(), this->key_node_comp(this->key_comp())
+               ( this->header_ptr(), this->key_node_comp(this->get_comp().key_comp())
                , this->prio_node_prio_comp(this->priv_pcomp()), source.header_ptr(), p) ){
             this->sz_traits().increment();
             source.sz_traits().decrement();
@@ -1210,7 +1210,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
          BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || !node_algorithms::unique(p));
          it = node_algorithms::next_node(it);
          node_algorithms::transfer_equal
-            ( this->header_ptr(), this->key_node_comp(this->key_comp())
+            ( this->header_ptr(), this->key_node_comp(this->get_comp().key_comp())
             , this->prio_node_prio_comp(this->priv_pcomp()), source.header_ptr(), p);
          this->sz_traits().increment();
          source.sz_traits().decrement();

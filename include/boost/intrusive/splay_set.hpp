@@ -397,7 +397,7 @@ class splay_set_impl
    BOOST_INTRUSIVE_FORCEINLINE iterator lower_bound(const key_type &key)
    {
       return iterator(node_algorithms::lower_bound_unique
-         (this->header_ptr(), key, this->key_node_comp(this->key_comp())), this->priv_value_traits_ptr());
+         (this->header_ptr(), key, this->key_node_comp(this->get_comp().key_comp())), this->priv_value_traits_ptr());
    }
 
    template<class KeyType, class KeyTypeKeyCompare>
@@ -414,7 +414,7 @@ class splay_set_impl
    BOOST_INTRUSIVE_FORCEINLINE iterator upper_bound(const key_type &key)
    {
       return iterator(node_algorithms::upper_bound_unique
-         (this->header_ptr(), key, this->key_node_comp(this->key_comp())), this->priv_value_traits_ptr());
+         (this->header_ptr(), key, this->key_node_comp(this->get_comp().key_comp())), this->priv_value_traits_ptr());
    }
 
    template<class KeyType, class KeyTypeKeyCompare>
@@ -431,7 +431,7 @@ class splay_set_impl
    BOOST_INTRUSIVE_FORCEINLINE iterator find(const key_type &key)
    {
       return iterator(node_algorithms::find_unique
-         (this->header_ptr(), key, this->key_node_comp(this->key_comp())), this->priv_value_traits_ptr());
+         (this->header_ptr(), key, this->key_node_comp(this->get_comp().key_comp())), this->priv_value_traits_ptr());
    }
 
    template<class KeyType, class KeyTypeKeyCompare>
@@ -451,7 +451,7 @@ class splay_set_impl
    std::pair<iterator,iterator> equal_range(const key_type &key)
    {
       std::pair<node_ptr, node_ptr> const ret = node_algorithms::equal_range_unique
-         (this->header_ptr(), key, this->key_node_comp(this->key_comp()));
+         (this->header_ptr(), key, this->key_node_comp(this->get_comp().key_comp()));
       return std::pair<iterator, iterator>( iterator(ret.first, this->priv_value_traits_ptr())
                                           , iterator(ret.second, this->priv_value_traits_ptr()));
    }
