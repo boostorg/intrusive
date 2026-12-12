@@ -134,8 +134,10 @@ class cached_slist_algorithms_impl
 
    static void link_after(node_ptr prev_node, node_ptr this_node, node_ptr &last) BOOST_NOEXCEPT
    {
+      //Computed before the stores, as "last" can't be kept in a register after them
+      const bool prev_is_last = prev_node == last;
       base_t::link_after(prev_node, this_node);
-      if(prev_node == last){
+      if(prev_is_last){
          last = this_node;
       }
    }
@@ -159,8 +161,10 @@ class cached_slist_algorithms_impl
 
    static void incorporate_after(node_ptr bp, node_ptr b, node_ptr be, node_ptr &last) BOOST_NOEXCEPT
    {
+      //Computed before the stores, as "last" can't be kept in a register after them
+      const bool bp_is_last = bp == last;
       base_t::incorporate_after(bp, b, be);
-      if(bp == last){
+      if(bp_is_last){
          last = be;
       }
    }
