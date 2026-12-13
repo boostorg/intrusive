@@ -46,12 +46,14 @@
 //!
 //! It forward declares the following container or hook options:
 //!   - boost::intrusive::constant_time_size / boost::intrusive::size_type / boost::intrusive::compare / boost::intrusive::equal
+//!   - boost::intrusive::header_holder_type / boost::intrusive::key_of_value / boost::intrusive::priority_of_value
 //!   - boost::intrusive::floating_point / boost::intrusive::priority / boost::intrusive::hash
 //!   - boost::intrusive::value_traits / boost::intrusive::member_hook / boost::intrusive::function_hook / boost::intrusive::base_hook
 //!   - boost::intrusive::void_pointer / boost::intrusive::tag / boost::intrusive::link_mode
 //!   - boost::intrusive::optimize_size / boost::intrusive::linear / boost::intrusive::cache_last
 //!   - boost::intrusive::bucket_traits / boost::intrusive::store_hash / boost::intrusive::optimize_multikey
 //!   - boost::intrusive::power_2_buckets / boost::intrusive::cache_begin / boost::intrusive::compare_hash / boost::intrusive::incremental
+//!   - boost::intrusive::fastmod_buckets / boost::intrusive::linear_buckets
 //!
 //! It forward declares the following value traits utilities:
 //!   - boost::intrusive::value_traits / boost::intrusive::derivation_value_traits /
@@ -69,12 +71,10 @@
 namespace boost {
 namespace intrusive {
 
-#if !defined(BOOST_INTERPROCESS_DOXYGEN_INVOKED)
-#  ifdef BOOST_HAS_INTPTR_T
-      using ::boost::uintptr_t;
-#  else
-      typedef std::size_t uintptr_t;
-#  endif
+#ifdef BOOST_HAS_INTPTR_T
+   using ::boost::uintptr_t;
+#else
+   typedef std::size_t uintptr_t;
 #endif
 
 ////////////////////////////
@@ -664,8 +664,17 @@ struct constant_time_size;
 template<typename SizeType>
 struct size_type;
 
+template<typename HeaderHolder>
+struct header_holder_type;
+
 template<typename Compare>
 struct compare;
+
+template<typename KeyOfValue>
+struct key_of_value;
+
+template<typename PrioOfValue>
+struct priority_of_value;
 
 template<bool Enabled>
 struct floating_point;
@@ -723,6 +732,9 @@ template<bool Enabled>
 struct power_2_buckets;
 
 template<bool Enabled>
+struct fastmod_buckets;
+
+template<bool Enabled>
 struct cache_begin;
 
 template<bool Enabled>
@@ -730,6 +742,9 @@ struct compare_hash;
 
 template<bool Enabled>
 struct incremental;
+
+template<bool Enabled>
+struct linear_buckets;
 
 //Value traits
 
