@@ -1979,6 +1979,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES slist_impl
    //! <b>Effects</b>: Removes all the elements that compare equal to value.
    //!   No destructors are called.
    //!
+   //! <b>Returns</b>: The number of removed elements.
+   //!
    //! <b>Throws</b>: If operator== throws. Basic guarantee.
    //!
    //! <b>Complexity</b>: Linear time. It performs exactly size() comparisons for equality.
@@ -1995,6 +1997,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES slist_impl
    //! <b>Effects</b>: Removes all the elements that compare equal to value.
    //!   Disposer::operator()(pointer) is called for every removed element.
    //!
+   //! <b>Returns</b>: The number of removed elements.
+   //!
    //! <b>Throws</b>: If operator== throws. Basic guarantee.
    //!
    //! <b>Complexity</b>: Linear time. It performs exactly size() comparisons for equality.
@@ -2007,6 +2011,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES slist_impl
 
    //! <b>Effects</b>: Removes all the elements for which a specified
    //!   predicate is satisfied. No destructors are called.
+   //!
+   //! <b>Returns</b>: The number of removed elements.
    //!
    //! <b>Throws</b>: If pred throws. Basic guarantee.
    //!
@@ -2033,6 +2039,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES slist_impl
    //! <b>Effects</b>: Removes all the elements for which a specified
    //!   predicate is satisfied.
    //!   Disposer::operator()(pointer) is called for every removed element.
+   //!
+   //! <b>Returns</b>: The number of removed elements.
    //!
    //! <b>Throws</b>: If pred throws. Basic guarantee.
    //!
@@ -2110,6 +2118,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES slist_impl
    //! <b>Effects</b>: Removes adjacent duplicate elements or adjacent
    //!   elements that satisfy some binary predicate from the list.
    //!   Disposer::operator()(pointer) is called for every removed element.
+   //!
+   //! <b>Returns</b>: The number of removed elements.
    //!
    //! <b>Throws</b>: If the predicate throws. Basic guarantee.
    //!
