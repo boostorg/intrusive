@@ -42,8 +42,9 @@ namespace intrusive {
 //!
 //! The container supports the following options:
 //! \c base_hook<>/member_hook<>/value_traits<>,
-//! \c constant_time_size<>, \c size_type<>, \c hash<> and \c equal<>
-//! \c bucket_traits<>, \c power_2_buckets<> and \c cache_begin<>.
+//! \c constant_time_size<>, \c size_type<>, \c hash<>, \c equal<>, \c key_of_value<>,
+//! \c bucket_traits<>, \c power_2_buckets<>, \c cache_begin<>, \c compare_hash<>,
+//! \c incremental<>, \c linear_buckets<> and \c fastmod_buckets<>.
 //!
 //! unordered_set only provides forward iterators but it provides 4 iterator types:
 //! iterator and const_iterator to navigate through the whole container and
@@ -608,8 +609,9 @@ class unordered_set
 //!
 //! The container supports the following options:
 //! \c base_hook<>/member_hook<>/value_traits<>,
-//! \c constant_time_size<>, \c size_type<>, \c hash<> and \c equal<>
-//! \c bucket_traits<>, \c power_2_buckets<> and \c cache_begin<>.
+//! \c constant_time_size<>, \c size_type<>, \c hash<>, \c equal<>, \c key_of_value<>,
+//! \c bucket_traits<>, \c power_2_buckets<>, \c cache_begin<>, \c compare_hash<>,
+//! \c incremental<>, \c linear_buckets<> and \c fastmod_buckets<>.
 //!
 //! unordered_multiset only provides forward iterators but it provides 4 iterator types:
 //! iterator and const_iterator to navigate through the whole container and
