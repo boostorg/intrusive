@@ -635,7 +635,7 @@ class avl_set
 #endif
 
 //! The class template avl_multiset is an intrusive container, that mimics most of
-//! the interface of std::_multiset as described in the C++ standard.
+//! the interface of std::multiset as described in the C++ standard.
 //!
 //! The template parameter \c T is the type to be managed by the container.
 //! The user can specify additional options and if no options are provided
@@ -965,7 +965,7 @@ class avl_multiset_impl
 
    //! @copydoc ::boost::intrusive::avltree::bounded_range(const key_type &,const key_type &,bool,bool)const
    std::pair<const_iterator, const_iterator>
-      bounded_range(const key_type &lower_key, const key_type &key upper_key, bool left_closed, bool right_closed) const;
+      bounded_range(const key_type &lower_key, const key_type &upper_key, bool left_closed, bool right_closed) const;
 
    //! @copydoc ::boost::intrusive::avltree::bounded_range(const KeyType&,const KeyType&,KeyTypeKeyCompare,bool,bool)const
    template<class KeyType, class KeyTypeKeyCompare>
