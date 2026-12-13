@@ -1435,7 +1435,8 @@ class bstree_impl
    //!
    //! <b>Complexity</b>: Insert range is in general O(N * log(N)), where N is the
    //!   size of the range. However, it is linear in N if the range is already sorted
-   //!   by value_comp().
+   //!   by value_comp() and no element of the range is less than the elements of
+   //!   the container (for example, if the container is empty).
    //!
    //! <b>Throws</b>: If the comparison functor call throws.
    //!
