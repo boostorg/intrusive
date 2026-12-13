@@ -181,7 +181,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES generic_hook
    }
 
    #if !defined(BOOST_INTRUSIVE_DOXYGEN_INVOKED) && defined(BOOST_INTRUSIVE_CONCEPTS_BASED_OVERLOADING)
-   //Default destructor for normal links (allows conditional triviality)
+   //Default constructor for normal links (allows conditional triviality)
    generic_hook() requires (LinkMode == normal_link) = default;
    #endif
 
