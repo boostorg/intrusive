@@ -873,7 +873,8 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    //! <b>Effects</b>: Returns the number of elements with a key equivalent to "key"
    //!   according to "comp".
    //!
-   //! <b>Complexity</b>: Logarithmic.
+   //! <b>Complexity</b>: Logarithmic plus linear to the number of elements
+   //!   with a key equivalent to "key".
    //!
    //! <b>Throws</b>: If "comp" throws.
    template<class KeyType, class KeyNodePtrCompare>
@@ -1441,7 +1442,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
 
    //! <b>Requires</b>: 'n' is a tree node but not the header.
    //!
-   //! <b>Effects</b>: Unlinks the node and rebalances the tree.
+   //! <b>Effects</b>: Unlinks the node. The tree is not rebalanced.
    //!
    //! <b>Complexity</b>: Logarithmic (the function must find the header).
    //!
@@ -1620,7 +1621,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
             //Since y was the successor and not the right child of z, it must be a left child
             NodeTraits::set_left(x_parent, x);
          }
-         else{ //y was the right child of y so no need to fix x's position
+         else{ //y was the right child of z so no need to fix x's position
             x_parent = y;
          }
          NodeTraits::set_parent(y, z_parent);
@@ -1654,8 +1655,8 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
       //If z had 2 children, y is the successor of z and x is the right child of y
       info.x = x;
       info.y = y;
-      //If z had 0/1 child, x_parent is the new parent of the old right child of y (z's successor)
-      //If z had 2 children, x_parent is the new parent of y (z_parent)
+      //If z had 0/1 child, x_parent is the new parent of x (z_parent)
+      //If z had 2 children, x_parent is the new parent of x (y's old parent, or y if y was the right child of z)
       BOOST_ASSERT(!x || NodeTraits::get_parent(x) == x_parent);
       info.x_parent = x_parent;
    }
