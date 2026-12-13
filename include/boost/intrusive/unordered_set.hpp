@@ -78,14 +78,16 @@ class unordered_set_impl
    private:
    typedef hashtable_impl<ValueTraits, VoidOrKeyOfValue, VoidOrKeyHash, VoidOrKeyEqual, BucketTraits, SizeType, BoolFlags|hash_bool_flags::unique_keys_pos> table_type;
 
-   //it is the result of find(key): the range is empty or has one element
+   //it is the result of find(key): the range is empty or has one element.
    template<class Iterator, class MaybeConstThis>
    static std::pair<Iterator,Iterator> priv_equal_range(MaybeConstThis &c, const Iterator it)
    {
-      std::pair<Iterator,Iterator> ret(it, it);
+      Iterator last(it);
+      //Note: incrementing ret.second of a pair built from (it, it) is miscompiled
+      //by MSVC 14.0 (Visual 2015) in release mode, so a local copy is incremented.
       if(it != c.end())
-         ++ret.second;
-      return ret;
+         ++last;
+      return std::pair<Iterator,Iterator>(it, last);
    }
 
    //! This class is
