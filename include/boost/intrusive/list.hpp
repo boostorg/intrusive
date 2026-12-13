@@ -1248,9 +1248,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES list_impl
    //! <b>Effects</b>: This function sorts the list *this according to operator <.
    //!   The sort is stable, that is, the relative order of equivalent elements is preserved.
    //!
-   //! <b>Throws</b>: If value_traits::node_traits::node
-   //!   constructor throws (this does not happen with predefined Boost.Intrusive hooks)
-   //!   or operator < throws. Basic guarantee.
+   //! <b>Throws</b>: If operator < throws. Basic guarantee.
    //!
    //! <b>Notes</b>: Iterators and references are not invalidated.
    //!
@@ -1264,13 +1262,9 @@ class BOOST_INTRUSIVE_EMPTY_BASES list_impl
    //! <b>Effects</b>: This function sorts the list *this according to p. The sort is
    //!   stable, that is, the relative order of equivalent elements is preserved.
    //!
-   //! <b>Throws</b>: If value_traits::node_traits::node
-   //!   constructor throws (this does not happen with predefined Boost.Intrusive hooks)
-   //!   or the predicate throws. Basic guarantee.
+   //! <b>Throws</b>: If the predicate throws. Basic guarantee.
    //!
-   //! <b>Notes</b>: This won't throw if list_base_hook<> or
-   //!   list_member_hook are used.
-   //!   Iterators and references are not invalidated.
+   //! <b>Notes</b>: Iterators and references are not invalidated.
    //!
    //! <b>Complexity</b>: The number of comparisons is approximately N log N, where N
    //!   is the list's size.
