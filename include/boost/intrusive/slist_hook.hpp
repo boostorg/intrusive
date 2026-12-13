@@ -148,6 +148,11 @@ class slist_base_hook
    //!   otherwise. This function can be used to test whether \c slist::iterator_to
    //!   will return a valid iterator.
    //!
+   //! <b>Note</b>: If this member is called when the value is inserted in a
+   //!   slist with the option linear<true>, this function will return "false"
+   //!   for the last element, as it is not linked to anything (the next element is null),
+   //!   so use with care.
+   //!
    //! <b>Throws</b>: Nothing.
    //!
    //! <b>Complexity</b>: Constant
