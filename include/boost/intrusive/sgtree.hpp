@@ -948,7 +948,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
       //1/sqrt(2) alpha factor option is activated
       BOOST_INTRUSIVE_STATIC_ASSERT((floating_point));
       BOOST_INTRUSIVE_INVARIANT_ASSERT((new_alpha > 0.5f && new_alpha < 1.0f));
-      if(new_alpha >= 0.5f && new_alpha < 1.0f){
+      if(new_alpha > 0.5f && new_alpha < 1.0f){
          float old_alpha = this->get_alpha_traits().get_alpha();
          this->get_alpha_traits().set_alpha(new_alpha);
          if(new_alpha < old_alpha){
