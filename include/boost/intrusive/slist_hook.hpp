@@ -137,6 +137,10 @@ class slist_base_hook
    //!   after the swap-operation the other element is not in a container.
    //!   Iterators to e1 and e2 related to those nodes are invalidated.
    //!
+   //! <b>Note</b>: The hook can not update the containers. Do not use this
+   //!   function if a container uses \c linear<true>, or if a container uses
+   //!   \c cache_last<true> and e1 or e2 is its last element.
+   //!
    //! <b>Complexity</b>: Linear to the number of elements of both containers
    //!
    //! <b>Throws</b>: Nothing.
@@ -267,6 +271,10 @@ class slist_member_hook
    //!   at the position of e1. If one element is not in a container, then
    //!   after the swap-operation the other element is not in a container.
    //!   Iterators to e1 and e2 related to those nodes are invalidated.
+   //!
+   //! <b>Note</b>: The hook can not update the containers. Do not use this
+   //!   function if a container uses \c linear<true>, or if a container uses
+   //!   \c cache_last<true> and e1 or e2 is its last element.
    //!
    //! <b>Complexity</b>: Linear to the number of elements of both containers
    //!
