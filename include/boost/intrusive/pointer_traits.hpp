@@ -146,7 +146,8 @@ struct pointer_traits
    //!
    //! <b>Returns</b>: A dereferenceable pointer to *uptr obtained by calling the static template function
    //!   Ptr::static_cast_from(UPtr/const UPtr &).
-   //!   If such function does not exist, returns pointer_to(static_cast<element_type&>(*uptr))
+   //!   If such function does not exist, returns pointer() if uptr is null,
+   //!   otherwise pointer_to(static_cast<element_type&>(*uptr)).
    //!
    //! <b>Note</b>: For non-conforming compilers only the existence of a member function called
    //!   <code>static_cast_from</code> is checked.
@@ -167,7 +168,8 @@ struct pointer_traits
    //!
    //! <b>Returns</b>: A dereferenceable pointer to *uptr obtained by calling the static template function
    //!   Ptr::const_cast_from<UPtr>(UPtr/const UPtr &).
-   //!   If such function does not exist, returns pointer_to(const_cast<element_type&>(*uptr))
+   //!   If such function does not exist, returns pointer() if uptr is null,
+   //!   otherwise pointer_to(const_cast<element_type&>(*uptr)).
    //!
    //! <b>Note</b>: For non-conforming compilers only the existence of a member function called
    //!   <code>const_cast_from</code> is checked.
@@ -188,7 +190,8 @@ struct pointer_traits
    //!
    //! <b>Returns</b>: A dereferenceable pointer to *uptr obtained by calling the static template function
    //!   Ptr::dynamic_cast_from<UPtr>(UPtr/const UPtr &).
-   //!   If such function does not exist, returns pointer_to(*dynamic_cast<element_type*>(&*uptr))
+   //!   If such function does not exist, returns pointer() if uptr is null or if the
+   //!   dynamic_cast returns null, otherwise pointer_to(*dynamic_cast<element_type*>(&*uptr)).
    //!
    //! <b>Note</b>: For non-conforming compilers only the existence of a member function called
    //!   <code>dynamic_cast_from</code> is checked.
