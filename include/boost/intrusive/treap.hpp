@@ -641,8 +641,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //! <b>Effects</b>: Tries to insert each element of a range into the container.
    //!
    //! <b>Complexity</b>: Insert range is in general O(N * log(N)), where N is the
-   //!   size of the range. However, it is linear in N if the range is already sorted
-   //!   by key_comp().
+   //!   size of the range. However, it is linear in N if the container is empty
+   //!   and the range is already sorted by key_comp().
    //!
    //! <b>Throws</b>: If the internal key_compare or priority_compare functions throw.
    //!   Basic guarantee: the elements inserted before the exception stay inserted.

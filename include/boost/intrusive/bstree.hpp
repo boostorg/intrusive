@@ -1503,8 +1503,8 @@ class bstree_impl
    //! <b>Effects</b>: Tries to insert each element of a range into the container.
    //!
    //! <b>Complexity</b>: Insert range is in general O(N * log(N)), where N is the
-   //!   size of the range. However, it is linear in N if the range is already sorted
-   //!   by value_comp().
+   //!   size of the range. However, it is linear in N if the container is empty
+   //!   and the range is already sorted by value_comp().
    //!
    //! <b>Throws</b>: If the comparison functor call throws.
    //!
