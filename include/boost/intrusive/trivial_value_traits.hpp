@@ -31,7 +31,7 @@ namespace intrusive {
 //!node_traits::node should be equal
 template<class NodeTraits, link_mode_type LinkMode
    #ifdef BOOST_INTRUSIVE_DOXYGEN_INVOKED
-   = safe_link
+   = normal_link
    #endif
 >
 struct trivial_value_traits
