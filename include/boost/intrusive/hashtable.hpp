@@ -3880,6 +3880,9 @@ class hashtable_impl
    //! <b>Effects</b>: Reprocesses all values hold by *this, recalculating their hash values
    //!   and redistributing them though the buckets.
    //!
+   //!   If the container is configured as incremental<>, the split bucket is set
+   //!   to bucket_count().
+   //!
    //!   If store_hash option is true, this method uses the hash function and updates the stored hash value.
    //!
    //! <b>Complexity</b>: Average case linear in this->size(), worst case quadratic.
@@ -4051,7 +4054,7 @@ class hashtable_impl
    //!   the container that is bigger or equal than n. This suggestion can be
    //!   used to create bucket arrays with a size that will usually improve
    //!   container's performance. If such value does not exist, the
-   //!   highest possible value that size_type can represent is returned.
+   //!   biggest supported bucket count that size_type can represent is returned.
    //!
    //! <b>Complexity</b>: Amortized constant time.
    //!
