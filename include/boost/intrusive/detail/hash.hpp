@@ -101,7 +101,7 @@ template<class T> struct hash_float_impl<T, 32>
          boost::uint32_t w;
          std::memcpy( &w, &v, sizeof( v ) );
 
-         return w;
+         return (hash_mix)( w );
    }
 };
 
@@ -113,7 +113,7 @@ template<class T> struct hash_float_impl<T, 64>
          boost::uint64_t w;
          std::memcpy( &w, &v, sizeof( v ) );
 
-         return hash_value( w );
+         return (hash_mix)( hash_value( w ) );
    }
 };
 

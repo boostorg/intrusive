@@ -267,6 +267,34 @@ static_assert(!noexcept(user_array_hash()(boost::move_detail::declval<const User
 
 #endif   //#ifndef BOOST_NO_CXX11_NOEXCEPT
 
+//With power of two bucket counts only the low bits of the hash select the bucket.
+//The hash of small integral floating point values must not put them in a few buckets.
+template<class T>
+void test_float_hash_low_bits()
+{
+   const std::size_t bucket_len = 1024u;
+   const std::size_t value_count = 1000u;
+   bool used[bucket_len] = {};
+   std::size_t used_count = 0;
+   boost::intrusive::detail::internal_hash_functor<T> h;
+   for(std::size_t i = 0; i != value_count; ++i){
+      const std::size_t b = h(static_cast<T>(i)) & (bucket_len - 1u);
+      if(!used[b]){
+         used[b] = true;
+         ++used_count;
+      }
+   }
+   //A random hash uses about 630 buckets
+   assert(used_count > value_count/2);
+}
+
+void test_float_hash_distribution()
+{
+   test_float_hash_low_bits<float>();
+   test_float_hash_low_bits<double>();
+   test_float_hash_low_bits<long double>();
+}
+
 #if (BOOST_CXX_VERSION >= 201103L)
 #include <string>
 #include <list>
@@ -295,6 +323,7 @@ int main()
 {
    test_first_key_scalar_unordered();
    test_value_unordered();
+   test_float_hash_distribution();
 #if (BOOST_CXX_VERSION >= 201103L)
    test_value_stdbase_unordered();
 #endif
