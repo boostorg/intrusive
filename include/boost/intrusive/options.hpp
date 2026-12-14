@@ -257,6 +257,8 @@ BOOST_INTRUSIVE_OPTION_CONSTANT(incremental, bool, Enabled, incremental)
 //!requires computing the hash of the value (which can throw), unless the hash is stored in the node.
 //!The bucket array must hold an additional bucket used as the end sentinel.
 //!This option is not compatible with auto_unlink hooks.
+//!With safe_link hooks, the last node of each bucket has a null link, so is_linked()
+//!returns false for it and the safe-mode assertions do not detect this node.
 BOOST_INTRUSIVE_OPTION_CONSTANT(linear_buckets, bool, Enabled, linear_buckets)
 
 /// @cond

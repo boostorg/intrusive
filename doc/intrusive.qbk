@@ -1393,6 +1393,9 @@ And they also can receive additional options:
 
 *  [*`linear_buckets<bool Enabled>`]: [*Experimental].
    [*Note: this option is not compatible with `auto_unlink` hooks].
+   [*Note: with `safe_link` hooks, the last node of each bucket has a null link, so `is_linked()`
+   returns `false` for it, and the safe-mode assertions (insertion of a linked node, destruction
+   of a linked node) do not detect this node].
    By default each bucket is a circular singly linked list that includes the bucket node. With this
    option the list of each bucket is linear (null-ended list), which can improve performance
    in some cases. The bucket array must hold one additional bucket, used as the end sentinel:

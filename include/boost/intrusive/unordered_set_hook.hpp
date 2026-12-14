@@ -376,6 +376,9 @@ class unordered_set_base_hook
    //!   otherwise. This function can be used to test whether \c unordered_set::iterator_to
    //!   will return a valid iterator.
    //!
+   //! <b>Note</b>: If the container uses \c linear_buckets<true>, this function
+   //!   returns false for the last node of each bucket.
+   //!
    //! <b>Complexity</b>: Constant
    bool is_linked() const BOOST_NOEXCEPT;
 
@@ -518,6 +521,9 @@ class unordered_set_member_hook
    //! <b>Returns</b>: true, if the node belongs to a container, false
    //!   otherwise. This function can be used to test whether \c unordered_set::iterator_to
    //!   will return a valid iterator.
+   //!
+   //! <b>Note</b>: If the container uses \c linear_buckets<true>, this function
+   //!   returns false for the last node of each bucket.
    //!
    //! <b>Complexity</b>: Constant
    bool is_linked() const noexcept;
