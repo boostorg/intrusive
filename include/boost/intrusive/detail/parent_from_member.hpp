@@ -76,6 +76,7 @@ BOOST_INTRUSIVE_FORCEINLINE std::ptrdiff_t offset_from_pointer_to_member(const M
    //Itanium C++ ABI compilers (gcc, clang, ac++, ibmcpp, intel...) represent a pointer to data member
    //as the offset of the member stored in a ptrdiff_t. The traditional C-front representation
    //(__MWERKS__, __DMC__, __SUNPRO_CC) stores the offset plus one, so that zero is the null pointer to member.
+   //Compilers that are not in the C-front list use the Itanium representation.
    typedef const Member Parent::* ptr_to_member_t;
    union caster_union
    {
@@ -85,11 +86,10 @@ BOOST_INTRUSIVE_FORCEINLINE std::ptrdiff_t offset_from_pointer_to_member(const M
    BOOST_INTRUSIVE_STATIC_ASSERT( sizeof(std::ptrdiff_t) == sizeof(ptr_to_member_t) );
 
    caster.ptr_to_member = ptr_to_member;
-   #if defined(__GNUC__)   || defined(__HP_aCC) || defined(BOOST_INTEL) || \
-       defined(__IBMCPP__) || defined(__DECCXX)
-   return caster.offset;
-   #else
+   #if defined(__MWERKS__) || defined(__DMC__) || defined(__SUNPRO_CC)
    return caster.offset - 1;
+   #else
+   return caster.offset;
    #endif
    #endif
 }
