@@ -37,7 +37,6 @@ enum algo_types
    SplayTreeAlgorithms,
    TreapAlgorithms,
    UnorderedAlgorithms,
-   UnorderedCircularSlistAlgorithms,
    AnyAlgorithm
 };
 

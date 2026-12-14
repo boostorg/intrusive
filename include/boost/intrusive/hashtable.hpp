@@ -289,26 +289,6 @@ private:
 };
 
 
-template <class T>
-struct store_hash_is_true
-{
-   template<bool Add>
-   struct two_or_three {detail::yes_type _[2u + (unsigned)Add];};
-   template <class U> static detail::yes_type test(...);
-   template <class U> static two_or_three<U::store_hash> test (int);
-   static const bool value = sizeof(test<T>(0)) > sizeof(detail::yes_type)*2u;
-};
-
-template <class T>
-struct optimize_multikey_is_true
-{
-   template<bool Add>
-   struct two_or_three { detail::yes_type _[2u + (unsigned)Add];};
-   template <class U> static detail::yes_type test(...);
-   template <class U> static two_or_three<U::optimize_multikey> test (int);
-   static const bool value = sizeof(test<T>(0)) > sizeof(detail::yes_type)*2u;
-};
-
 //Algorithms that reset the nodes that leave a hashtable in safe mode or auto-unlink mode.
 //With an optimize_multikey hook they also reset the group link, as a unique hashtable
 //does not write it and hook::unlink() follows it

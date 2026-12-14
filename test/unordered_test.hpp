@@ -115,6 +115,7 @@ struct test_unordered
    static void test_rehash_groups(detail::false_);
    static void test_erase_range_in_group(detail::true_);
    static void test_erase_range_in_group(detail::false_);
+   static void test_swap_nodes();
    static void test_find(value_cont_type& values);
    static bool test_equal(const int *xv, std::size_t xn, const int *yv, std::size_t yn);
    static void test_equal();
@@ -171,6 +172,7 @@ void test_unordered<ContainerDefiner>::test_all (value_cont_type& values)
    test_begin_after_rehash(detail::bool_<unordered_type::incremental>());
    test_rehash_groups(detail::bool_<boost::intrusive::test::is_multikey_true<unordered_type>::value>());
    test_erase_range_in_group(detail::bool_<boost::intrusive::test::is_multikey_true<unordered_type>::value>());
+   test_swap_nodes();
    test_find(values);
    test_equal();
    test_impl();
@@ -952,6 +954,62 @@ void test_unordered<ContainerDefiner>::test_rehash_groups(detail::true_)   //mul
 template<class ContainerDefiner>
 void test_unordered<ContainerDefiner>::test_rehash_groups(detail::false_)   //not multikey
 {}
+
+//test: hook swap_nodes with an element that is not in a container and has an equivalent key.
+//The stored hash and the group links must be swapped with the position (the element that
+//enters the container must be found after a rehash and erasing it must keep the group).
+template<class ContainerDefiner>
+void test_unordered<ContainerDefiner>::test_swap_nodes()
+{
+   typedef typename ContainerDefiner::template container
+      <>::type unordered_type;
+   typedef typename unordered_type::value_type     value_type;
+   typedef typename unordered_type::bucket_traits  bucket_traits;
+   typedef typename unordered_type::bucket_ptr     bucket_ptr;
+   typedef typename unordered_type::key_of_value   key_of_value;
+   const std::size_t ExtraBuckets = unordered_type::bucket_overhead;
+   typedef bucket_sizes<unordered_type> sizes;
+
+   //The hook can not update the container, so linear buckets are not supported
+   if(unordered_type::linear_buckets)
+      return;
+
+   const bool multikey = boost::intrusive::test::is_multikey_true<unordered_type>::value;
+   //values[0..3] are inserted (only 9 and 1 if keys are unique), values[4] is not inserted
+   value_cont_type values(5);
+   (&values[0])->value_ = 9;
+   (&values[1])->value_ = 9;
+   (&values[2])->value_ = 9;
+   (&values[3])->value_ = 1;
+   (&values[4])->value_ = 9;
+   value_type cmp_val;
+   cmp_val.value_ = 9;
+   const std::size_t count9 = multikey ? 3u : 1u;
+
+   typename unordered_type::bucket_type buckets1[sizes::Normal + ExtraBuckets];
+   typename unordered_type::bucket_type buckets2[sizes::Big + ExtraBuckets];
+   unordered_type testset(bucket_traits(
+      pointer_traits<bucket_ptr>::pointer_to(buckets1[0]), sizeof(buckets1)/sizeof(*buckets1)));
+   testset.insert(values.begin(), values.begin() + 4);
+   BOOST_TEST(testset.count(key_of_value()(cmp_val)) == count9);
+
+   //values[0] leaves the container and values[4] takes its position
+   values[0].swap_nodes(values[4]);
+   BOOST_TEST(!(&values[0])->is_linked());
+   BOOST_TEST(testset.count(key_of_value()(cmp_val)) == count9);
+   BOOST_TEST(&*testset.iterator_to(values[4]) == &values[4]);
+
+   testset.rehash(bucket_traits(
+      pointer_traits<bucket_ptr>::pointer_to(buckets2[0]), sizeof(buckets2)/sizeof(*buckets2)));
+   BOOST_TEST(testset.count(key_of_value()(cmp_val)) == count9);
+   BOOST_TEST(testset.count(key_of_value()(values[3])) == 1u);
+
+   //Erase by iterator, as it uses the stored hash (if any) and the group links (if any)
+   testset.erase(testset.iterator_to(values[4]));
+   BOOST_TEST(testset.count(key_of_value()(cmp_val)) == count9 - 1u);
+   BOOST_TEST(testset.size() == (multikey ? 3u : 1u));
+   testset.clear();
+}
 
 //test: erasing a range that starts and ends inside the same group of equivalent elements
 template<class ContainerDefiner>

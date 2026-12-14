@@ -120,41 +120,107 @@ struct unordered_group_adapter
    {  NodeTraits::set_prev_in_group(n, next);   }
 };
 
+template <class T>
+struct store_hash_is_true
+{
+   template<bool Add>
+   struct two_or_three {detail::yes_type _[2u + (unsigned)Add];};
+   template <class U> static detail::yes_type test(...);
+   template <class U> static two_or_three<U::store_hash> test (int);
+   static const bool value = sizeof(test<T>(0)) > sizeof(detail::yes_type)*2u;
+};
+
+template <class T>
+struct optimize_multikey_is_true
+{
+   template<bool Add>
+   struct two_or_three { detail::yes_type _[2u + (unsigned)Add];};
+   template <class U> static detail::yes_type test(...);
+   template <class U> static two_or_three<U::optimize_multikey> test (int);
+   static const bool value = sizeof(test<T>(0)) > sizeof(detail::yes_type)*2u;
+};
+
+//Algorithms of all unordered hooks. The group link (optimize_multikey) and the
+//stored hash (store_hash) are handled only if the node has them.
 template<class NodeTraits>
 struct unordered_algorithms
    : public circular_slist_algorithms<NodeTraits>
 {
    typedef circular_slist_algorithms<NodeTraits>   base_type;
-   typedef unordered_group_adapter<NodeTraits>     group_traits;
-   typedef circular_slist_algorithms<group_traits> group_algorithms;
    typedef NodeTraits                              node_traits;
    typedef typename NodeTraits::node               node;
    typedef typename NodeTraits::node_ptr           node_ptr;
    typedef typename NodeTraits::const_node_ptr     const_node_ptr;
 
-   inline static void init(typename base_type::node_ptr n) BOOST_NOEXCEPT
+   private:
+   typedef detail::bool_<optimize_multikey_is_true<NodeTraits>::value>  multikey_t;
+   typedef detail::bool_<store_hash_is_true<NodeTraits>::value>         store_hash_t;
+   typedef circular_slist_algorithms< unordered_group_adapter<NodeTraits> > group_algorithms;
+
+   public:
+   inline static void init(node_ptr n) BOOST_NOEXCEPT
    {
       base_type::init(n);
-      group_algorithms::init(n);
+      priv_group_init(n, multikey_t());
    }
 
-   inline static void init_header(typename base_type::node_ptr n) BOOST_NOEXCEPT
+   inline static void init_header(node_ptr n) BOOST_NOEXCEPT
    {
       base_type::init_header(n);
-      group_algorithms::init_header(n);
+      priv_group_init_header(n, multikey_t());
    }
 
-   inline static void unlink(typename base_type::node_ptr n) BOOST_NOEXCEPT
+   inline static void unlink(node_ptr n) BOOST_NOEXCEPT
    {
       base_type::unlink(n);
-      group_algorithms::unlink(n);
+      priv_group_unlink(n, multikey_t());
+   }
+
+   //A node takes the position of the other node, so the group links and the
+   //stored hash (data of the position, the elements have equivalent keys) are
+   //also swapped. A node that was not in a container obtains the hash of its position.
+   inline static void swap_nodes(node_ptr this_node, node_ptr other_node) BOOST_NOEXCEPT
+   {
+      base_type::swap_nodes(this_node, other_node);
+      priv_group_swap_nodes(this_node, other_node, multikey_t());
+      priv_swap_hash(this_node, other_node, store_hash_t());
+   }
+
+   private:
+   BOOST_INTRUSIVE_FORCEINLINE static void priv_group_init(node_ptr, detail::false_) BOOST_NOEXCEPT
+   {}
+
+   BOOST_INTRUSIVE_FORCEINLINE static void priv_group_init(node_ptr n, detail::true_) BOOST_NOEXCEPT
+   {  group_algorithms::init(n);  }
+
+   BOOST_INTRUSIVE_FORCEINLINE static void priv_group_init_header(node_ptr, detail::false_) BOOST_NOEXCEPT
+   {}
+
+   BOOST_INTRUSIVE_FORCEINLINE static void priv_group_init_header(node_ptr n, detail::true_) BOOST_NOEXCEPT
+   {  group_algorithms::init_header(n);  }
+
+   BOOST_INTRUSIVE_FORCEINLINE static void priv_group_unlink(node_ptr, detail::false_) BOOST_NOEXCEPT
+   {}
+
+   BOOST_INTRUSIVE_FORCEINLINE static void priv_group_unlink(node_ptr n, detail::true_) BOOST_NOEXCEPT
+   {  group_algorithms::unlink(n);  }
+
+   BOOST_INTRUSIVE_FORCEINLINE static void priv_group_swap_nodes(node_ptr, node_ptr, detail::false_) BOOST_NOEXCEPT
+   {}
+
+   BOOST_INTRUSIVE_FORCEINLINE static void priv_group_swap_nodes(node_ptr this_node, node_ptr other_node, detail::true_) BOOST_NOEXCEPT
+   {  group_algorithms::swap_nodes(this_node, other_node);  }
+
+   BOOST_INTRUSIVE_FORCEINLINE static void priv_swap_hash(node_ptr, node_ptr, detail::false_) BOOST_NOEXCEPT
+   {}
+
+   static void priv_swap_hash(node_ptr this_node, node_ptr other_node, detail::true_) BOOST_NOEXCEPT
+   {
+      const std::size_t this_hash = NodeTraits::get_hash(this_node);
+      NodeTraits::set_hash(this_node, NodeTraits::get_hash(other_node));
+      NodeTraits::set_hash(other_node, this_hash);
    }
 };
-
-//Class to avoid defining the same algo as a circular list, as hooks would be ambiguous between them
-template<class Algo>
-struct uset_algo_wrapper : public Algo
-{};
 
 template<class VoidPointer, bool StoreHash, bool OptimizeMultiKey>
 struct get_uset_node_traits
@@ -166,22 +232,10 @@ struct get_uset_node_traits
       >::type type;
 };
 
-template<bool OptimizeMultiKey>
-struct get_uset_algo_type
-{
-   static const algo_types value = OptimizeMultiKey ? UnorderedAlgorithms : UnorderedCircularSlistAlgorithms;
-};
-
 template<class NodeTraits>
 struct get_algo<UnorderedAlgorithms, NodeTraits>
 {
    typedef unordered_algorithms<NodeTraits> type;
-};
-
-template<class NodeTraits>
-struct get_algo<UnorderedCircularSlistAlgorithms, NodeTraits>
-{
-   typedef uset_algo_wrapper< circular_slist_algorithms<NodeTraits> > type;
 };
 
 /// @endcond
@@ -206,7 +260,7 @@ struct make_unordered_set_base_hook
       >::type packed_options;
 
    typedef generic_hook
-   < get_uset_algo_type <packed_options::optimize_multikey>::value
+   < UnorderedAlgorithms
    , typename get_uset_node_traits < typename packed_options::void_pointer
                                    , packed_options::store_hash
                                    , packed_options::optimize_multikey
@@ -303,6 +357,14 @@ class unordered_set_base_hook
    //!   after the swap-operation the other element is not in a container.
    //!   Iterators to e1 and e2 related to those nodes are invalidated.
    //!
+   //! <b>Note</b>: The hook can not update the containers. If e1 or e2 is in a
+   //!   container, e1 and e2 must have equivalent keys. The stored hash and the
+   //!   group links (if the hook has them) are swapped with the position.
+   //!   Do not use this function if a container uses \c linear_buckets<true>.
+   //!   With \c normal_link and \c optimize_multikey<true>, do not use this
+   //!   function if a container has unique keys, as those containers do not
+   //!   initialize the group links.
+   //!
    //! <b>Complexity</b>: Linear to the number of elements of both containers
    //!
    //! <b>Throws</b>: Nothing.
@@ -346,7 +408,7 @@ struct make_unordered_set_member_hook
       >::type packed_options;
 
    typedef generic_hook
-   < get_uset_algo_type <packed_options::optimize_multikey>::value
+   < UnorderedAlgorithms
    , typename get_uset_node_traits < typename packed_options::void_pointer
                                    , packed_options::store_hash
                                    , packed_options::optimize_multikey
@@ -437,6 +499,14 @@ class unordered_set_member_hook
    //!   at the position of e1. If one element is not in a container, then
    //!   after the swap-operation the other element is not in a container.
    //!   Iterators to e1 and e2 related to those nodes are invalidated.
+   //!
+   //! <b>Note</b>: The hook can not update the containers. If e1 or e2 is in a
+   //!   container, e1 and e2 must have equivalent keys. The stored hash and the
+   //!   group links (if the hook has them) are swapped with the position.
+   //!   Do not use this function if a container uses \c linear_buckets<true>.
+   //!   With \c normal_link and \c optimize_multikey<true>, do not use this
+   //!   function if a container has unique keys, as those containers do not
+   //!   initialize the group links.
    //!
    //! <b>Complexity</b>: Linear to the number of elements of both containers
    //!
