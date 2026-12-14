@@ -153,8 +153,9 @@ template<class T> struct hash_float_impl<T, 128>
    }
 };
 
-#elif (LDBL_MAX_10_EXP  > 4932)
-// 128 bit long double
+#else
+// 128 bit long double: IEEE quadruple precision (LDBL_MAX_10_EXP > 4932)
+// or double-double, as on PowerPC (LDBL_MAX_10_EXP == 308)
 template<class T> struct hash_float_impl<T, 128>
 {
    static std::size_t fn( T v ) BOOST_NOEXCEPT
