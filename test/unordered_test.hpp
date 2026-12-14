@@ -589,6 +589,7 @@ void test_unordered<ContainerDefiner>::test_rehash(value_cont_type& values, deta
    //Build a uset
    typename unordered_type::bucket_type buckets1[sizes::Normal + ExtraBuckets];
    typename unordered_type::bucket_type buckets2[sizes::Big + ExtraBuckets];
+   typename unordered_type::bucket_type buckets3[sizes::Big + 1u + ExtraBuckets];
    unordered_type testset1(&values[0], &values[0] + values.size(),
       bucket_traits(pointer_traits<bucket_ptr>::
          pointer_to(buckets1[0]), sizeof(buckets1)/sizeof(*buckets1)));
@@ -637,6 +638,15 @@ void test_unordered<ContainerDefiner>::test_rehash(value_cont_type& values, deta
       pointer_traits<bucket_ptr>::
                pointer_to(buckets2[0])
                , BucketSize + ExtraBuckets)) == false);
+   BOOST_TEST(testset1.split_count() == BucketSize);
+   {  int init_values [] = { 1, 2, 2, 3, 4, 5 };
+   TEST_INTRUSIVE_SEQUENCE_MAYBEUNIQUE( init_values, testset1 );  }
+
+   //This incremental rehash should fail because the new size is twice the original plus one
+   BOOST_TEST(testset1.incremental_rehash(bucket_traits(
+      pointer_traits<bucket_ptr>::
+               pointer_to(buckets3[0])
+               , sizeof(buckets3)/sizeof(*buckets3))) == false);
    BOOST_TEST(testset1.split_count() == BucketSize);
    {  int init_values [] = { 1, 2, 2, 3, 4, 5 };
    TEST_INTRUSIVE_SEQUENCE_MAYBEUNIQUE( init_values, testset1 );  }

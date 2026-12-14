@@ -3950,7 +3950,7 @@ class hashtable_impl
    //!   (new_bucket_traits.bucket_count(), minus one if linear_buckets<true> is set),
    //!   o be this->bucket_count() and s be this->split_count().
    //!
-   //!   If n/2 == o and s >= o, or if n == o/2 and s <= n, copy assigns
+   //!   If n == 2*o and s >= o, or if 2*n == o and s <= n, copy assigns
    //!   new_bucket_traits to the internal bucket_traits and returns true.
    //!   If the new bucket array is not the old bucket array, the elements of each
    //!   old bucket are moved to the bucket with the same index in the new array.
@@ -3977,12 +3977,14 @@ class hashtable_impl
       const size_type old_bucket_count = static_cast<size_type>(this->priv_usable_bucket_count());
       const size_type split_idx = this->split_count();
 
-      //Test new bucket size is consistent with internal bucket size and split count
-      if(new_bucket_count/2 == old_bucket_count){
+      //Test new bucket size is consistent with internal bucket size and split count.
+      //Bucket counts are powers of two, so n must be exactly o*2 or o/2 (a division
+      //is used to avoid overflow, so an odd n or a zero n is rejected).
+      if(new_bucket_count/2u == old_bucket_count && !(new_bucket_count % 2u)){
          if(!(split_idx >= old_bucket_count))
             return false;
       }
-      else if(new_bucket_count == old_bucket_count/2){
+      else if(new_bucket_count == old_bucket_count/2u && new_bucket_count){
          if(!(split_idx <= new_bucket_count))
             return false;
       }
