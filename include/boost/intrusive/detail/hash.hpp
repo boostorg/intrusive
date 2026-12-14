@@ -176,7 +176,9 @@ template<class T> struct hash_float_impl<T, 128>
       seed = hash_value( w[1] ) + (hash_mix)( seed );
 
    #endif
-      return seed;
+      //For small integral values the low-order word is zero and the high-order word
+      //(sign, exponent and high mantissa bits) has zero low bits: mix the result.
+      return (hash_mix)( seed );
    }
 };
 #endif   //#if (LDBL_MAX_10_EXP  == 4932)
