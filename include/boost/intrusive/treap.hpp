@@ -1154,7 +1154,11 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //! <b>Throws</b>: If the comparison or priority_compare functions throw. Basic guarantee:
    //!   the elements already transferred stay in *this, the others stay in source.
    //!
-   //! <b>Complexity</b>: N log(a.size() + N) (N has the value source.size())
+   //! <b>Complexity</b>: N log(a.size() + N) (N has the value source.size()).
+   //!   If the comparison objects of both containers have the same type and that type is
+   //!   an empty class, the position of each element is searched starting from the position
+   //!   of the previous element. Then the number of comparisons is lower: when N and a.size()
+   //!   are similar, it is a small constant number per element.
    template<class T, class ...Options2> void merge_unique(treap<T, Options2...> &)
    #else
    template<class Compare2>
@@ -1162,23 +1166,10 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
       <ValueTraits, VoidOrKeyOfValue, Compare2, VoidOrPrioOfValue, VoidOrPrioComp, SizeType, ConstantTimeSize, HeaderHolder> &source)
    #endif
    {
-      if(static_cast<const void*>(&source) == static_cast<const void*>(this))
+      if(BOOST_UNLIKELY(static_cast<const void*>(&source) == static_cast<const void*>(this)))
          return;
-      node_ptr it   (node_algorithms::begin_node(source.header_ptr()))
-             , itend(node_algorithms::end_node  (source.header_ptr()));
-
-      while(it != itend){
-         node_ptr const p(it);
-         BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || !node_algorithms::unique(p));
-         it = node_algorithms::next_node(it);
-
-         if( node_algorithms::transfer_unique
-               ( this->header_ptr(), this->key_node_comp(this->get_comp().key_comp())
-               , this->prio_node_prio_comp(this->priv_pcomp()), source.header_ptr(), p) ){
-            this->sz_traits().increment();
-            source.sz_traits().decrement();
-         }
-      }
+      tree_type::priv_merge_unique_distinct
+         (*this, source, detail::bool_<tree_type::template merge_in_order<Compare2>::value>());
    }
 
    #if defined(BOOST_INTRUSIVE_DOXYGEN_INVOKED)
@@ -1196,7 +1187,11 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //! <b>Throws</b>: If the comparison or priority_compare functions throw. Basic guarantee:
    //!   the elements already transferred stay in *this, the others stay in source.
    //!
-   //! <b>Complexity</b>: N log(a.size() + N) (N has the value source.size())
+   //! <b>Complexity</b>: N log(a.size() + N) (N has the value source.size()).
+   //!   If the comparison objects of both containers have the same type and that type is
+   //!   an empty class, the position of each element is searched starting from the position
+   //!   of the previous element. Then the number of comparisons is lower: when N and a.size()
+   //!   are similar, it is a small constant number per element.
    template<class T, class ...Options2> void merge_equal(treap<T, Options2...> &)
    #else
    template<class Compare2>
@@ -1206,20 +1201,49 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    {
       if(static_cast<const void*>(&source) == static_cast<const void*>(this))
          return;
-      node_ptr it   (node_algorithms::begin_node(source.header_ptr()))
-             , itend(node_algorithms::end_node  (source.header_ptr()));
-
-      while(it != itend){
-         node_ptr const p(it);
-         BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || !node_algorithms::unique(p));
-         it = node_algorithms::next_node(it);
-         node_algorithms::transfer_equal
-            ( this->header_ptr(), this->key_node_comp(this->get_comp().key_comp())
-            , this->prio_node_prio_comp(this->priv_pcomp()), source.header_ptr(), p);
-         this->sz_traits().increment();
-         source.sz_traits().decrement();
-      }
+      tree_type::priv_merge_equal_distinct
+         (*this, source, detail::bool_<tree_type::template merge_in_order<Compare2>::value>());
    }
+
+   /// @cond
+
+   //These functions are called by the merge functions of bstree_impl. The priority comparison
+   //can throw, so an erasure followed by an insertion could lose the element.
+
+   //Transfers *it from src to dst, before pos. Returns the iterator after "it".
+   template<class Src>
+   static typename Src::iterator priv_merge_transfer
+      (treap_impl &dst, Src &src, typename Src::iterator it, const node_ptr &pos)
+   {
+      node_ptr const p(it.pointed_node());
+      BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || !node_algorithms::unique(p));
+      ++it;
+      node_algorithms::transfer_before
+         (dst.header_ptr(), pos, dst.prio_node_prio_comp(dst.priv_pcomp()), src.header_ptr(), p);
+      dst.sz_traits().increment();
+      src.sz_traits().decrement();
+      return it;
+   }
+
+   //Transfers *it from src to dst if dst has no equivalent element, with a full search.
+   //Returns the iterator after "it".
+   template<class Src>
+   static typename Src::iterator priv_merge_transfer_unique
+      (treap_impl &dst, Src &src, typename Src::iterator it)
+   {
+      node_ptr const p(it.pointed_node());
+      BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || !node_algorithms::unique(p));
+      ++it;
+      if( node_algorithms::transfer_unique
+            ( dst.header_ptr(), dst.key_node_comp(dst.get_comp().key_comp())
+            , dst.prio_node_prio_comp(dst.priv_pcomp()), src.header_ptr(), p) ){
+         dst.sz_traits().increment();
+         src.sz_traits().decrement();
+      }
+      return it;
+   }
+
+   /// @endcond
 
    //! @copydoc ::boost::intrusive::bstree::check(ExtraChecker)const
    template <class ExtraChecker>

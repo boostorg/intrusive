@@ -2339,7 +2339,7 @@ class bstree_impl
    //!
    //! <b>Complexity</b>: N log(a.size() + N) (N has the value source.size()).
    //!   If the comparison objects of both containers have the same type and that type is
-   //!   an empty class (except in splay trees and treaps), the position of each element is
+   //!   an empty class (except in splay trees), the position of each element is
    //!   searched starting from the position of the previous element. Then the number of
    //!   comparisons is lower: when N and a.size() are similar, it is a small constant number
    //!   per element.
@@ -2371,7 +2371,7 @@ class bstree_impl
    //!
    //! <b>Complexity</b>: N log(a.size() + N) (N has the value source.size()).
    //!   If the comparison objects of both containers have the same type and that type is
-   //!   an empty class (except in splay trees and treaps), the position of each element is
+   //!   an empty class (except in splay trees), the position of each element is
    //!   searched starting from the position of the previous element. Then the number of
    //!   comparisons is lower: when N and a.size() are similar, it is a small constant number
    //!   per element.
@@ -2475,7 +2475,39 @@ class bstree_impl
    //Implementations of merge_unique and merge_equal for two different containers.
    //Dst and Src are different types because the comparison objects can be different.
    //"dst" is *this, with the derived type, so that the erase and insert functions of
-   //the derived type are used. They must not throw.
+   //the derived type are used. They must not throw, unless the derived type has its
+   //own priv_merge_transfer and priv_merge_transfer_unique. Treaps have them, as the
+   //priority comparison can throw.
+
+   //Transfers *it from src to dst, before pos. Returns the iterator after "it".
+   template<class Dst, class Src>
+   static typename Src::iterator priv_merge_transfer
+      (Dst &dst, Src &src, typename Src::iterator it, const node_ptr &pos)
+   {
+      bstree_impl &d = dst;
+      reference value = *it;
+      it = src.erase(it);
+      dst.insert_before(d.priv_to_cit(pos), value);
+      return it;
+   }
+
+   //Transfers *it from src to dst if dst has no equivalent element, with a full search.
+   //Returns the iterator after "it".
+   template<class Dst, class Src>
+   static typename Src::iterator priv_merge_transfer_unique
+      (Dst &dst, Src &src, typename Src::iterator it)
+   {
+      typename Dst::insert_commit_data commit_data;
+      if(dst.insert_unique_check(key_of_value()(*it), commit_data).second){
+         reference value = *it;
+         it = src.erase(it);
+         dst.insert_unique_commit(value, commit_data);
+      }
+      else{
+         ++it;
+      }
+      return it;
+   }
 
    //Both trees have the same order: the source is visited in order and the position
    //of each element is searched from the position of the previous element.
@@ -2494,9 +2526,7 @@ class bstree_impl
          pos = node_algorithms::lower_bound_from(header, pos, p, comp);
          //Transfer p if pos is not equivalent to p
          if(pos == header || comp(p, pos)){
-            reference value = *it;
-            it = src.erase(it);
-            dst.insert_before(d.priv_to_cit(pos), value);
+            it = Dst::priv_merge_transfer(dst, src, it, pos);
             pos = p;
          }
          else{
@@ -2510,17 +2540,8 @@ class bstree_impl
    static void priv_merge_unique_distinct(Dst &dst, Src &src, detail::false_)
    {
       typename Src::iterator it(src.begin()), itend(src.end());
-      while(it != itend){
-         typename Dst::insert_commit_data commit_data;
-         if(dst.insert_unique_check(key_of_value()(*it), commit_data).second){
-            reference value = *it;
-            it = src.erase(it);
-            dst.insert_unique_commit(value, commit_data);
-         }
-         else{
-            ++it;
-         }
-      }
+      while(it != itend)
+         it = Dst::priv_merge_transfer_unique(dst, src, it);
    }
 
    //Both trees have the same order: the source is visited in order and the position
@@ -2536,9 +2557,7 @@ class bstree_impl
       typename Src::iterator it(src.begin()), itend(src.end());
       while(it != itend){
          pos = node_algorithms::upper_bound_from(header, pos, it.pointed_node(), comp);
-         reference value = *it;
-         it = src.erase(it);
-         dst.insert_before(d.priv_to_cit(pos), value);
+         it = Dst::priv_merge_transfer(dst, src, it, pos);
       }
    }
 
@@ -2550,9 +2569,7 @@ class bstree_impl
       while(it != itend){
          //const version: splay trees do not splay, as insert_before splays the inserted node
          const_iterator const pos(static_cast<const Dst&>(dst).upper_bound(key_of_value()(*it)));
-         reference value = *it;
-         it = src.erase(it);
-         dst.insert_before(pos, value);
+         it = Dst::priv_merge_transfer(dst, src, it, pos.pointed_node());
       }
    }
 

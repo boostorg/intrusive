@@ -663,6 +663,60 @@ void test_treap(value (&values)[N])
    c.clear();
 }
 
+//merge calls the comparator and the priority comparator (rotations of both treaps).
+//If any of these calls throws, both treaps stay valid and each element is in one of them.
+template<class Cont, class Cont2>
+void test_treap_merge_dir(value (&values)[N], value (&values2)[N2], bool to_first)
+{
+   for(std::size_t skip = 0; ; ++skip){
+      Cont c(&values[0], &values[0] + N);
+      Cont2 c2(&values2[0], &values2[0] + N2);
+      bool thrown = false;
+      g_throw_skip = skip;
+      g_pred_throw_active = true;
+      try{
+         if(to_first)
+            c.merge(c2);
+         else
+            c2.merge(c);
+      }
+      catch(test_exception &){
+         thrown = true;
+      }
+      g_pred_throw_active = false;
+      g_throw_skip = 0;
+      BOOST_TEST(c.size()  == iterated_size(c));
+      BOOST_TEST(c2.size() == iterated_size(c2));
+      BOOST_TEST(c.size() + c2.size() == N + N2);
+      c.check();
+      c2.check();
+      std::size_t found = 0;
+      for(std::size_t i = 0; i != N; ++i)
+         found += std::size_t(contains(c, values[i]) || contains(c2, values[i]));
+      for(std::size_t i = 0; i != N2; ++i)
+         found += std::size_t(contains(c, values2[i]) || contains(c2, values2[i]));
+      BOOST_TEST(found == N + N2);
+      c.clear();
+      c2.clear();
+      if(!thrown)
+         break;
+   }
+}
+
+//The same order as throwing_less, but a different type: merge does a full search for each element
+struct throwing_less_other : throwing_less {};
+
+template<class Cont, class Cont2>
+void test_treap_merge(value (&values)[N], value (&values2)[N2])
+{
+   //In order merge
+   test_treap_merge_dir<Cont, Cont>(values, values2, true);
+   test_treap_merge_dir<Cont, Cont>(values, values2, false);
+   //Full search
+   test_treap_merge_dir<Cont, Cont2>(values, values2, true);
+   test_treap_merge_dir<Cont, Cont2>(values, values2, false);
+}
+
 //Priority with state: inverse_ inverts the order. The copy assignment can throw.
 struct stateful_priority
 {
@@ -1384,6 +1438,11 @@ void test_trees(value (&values)[N], value (&values2)[N2])
    test_tree< bi::treap_set<value, cmp, bi::priority<throwing_priority> >, true, true >(values, values2);
    test_tree< treap_t, false, true >(values, values2);
    test_treap(values);
+   typedef bi::compare<throwing_less_other> cmp_other;
+   test_treap_merge< bi::treap_set<value, cmp, bi::priority<throwing_priority> >
+                   , bi::treap_set<value, cmp_other, bi::priority<throwing_priority> > >(values, values2);
+   test_treap_merge< treap_t
+                   , bi::treap_multiset<value, cmp_other, bi::priority<throwing_priority> > >(values, values2);
    test_treap_clone_from(values, false);
    test_treap_clone_from(values, true);
 }

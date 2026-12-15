@@ -659,6 +659,22 @@ class treap_algorithms
    #endif   //#ifdef BOOST_INTRUSIVE_DOXYGEN_INVOKED
 
    /// @cond
+
+   //Internal function for treap merge: transfers node "z" from the tree of header2 to the tree
+   //of header1, before "pos", which must be the successor of z in that tree (or header1).
+   template<class PrioNodePtrPrioCompare>
+   static void transfer_before
+      (node_ptr header1, node_ptr pos, PrioNodePtrPrioCompare pcomp, node_ptr header2, node_ptr z)
+   {
+      insert_commit_data commit_data;
+      bstree_algo::insert_before_check(header1, pos, commit_data);
+      rebalance_after_insertion_check(header1, commit_data.node, z, pcomp, commit_data.rotations);
+      rebalance_for_erasure(header2, z, pcomp);
+      bstree_algo::erase(header2, z);
+      bstree_algo::insert_unique_commit(header1, z, commit_data);
+      rotate_up_n(header1, z, commit_data.rotations);
+   }
+
    private:
 
    template<class NodePtrPriorityCompare>
