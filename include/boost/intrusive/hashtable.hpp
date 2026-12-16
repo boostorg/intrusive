@@ -4075,17 +4075,31 @@ class hashtable_impl
          return false;
       }
 
+      //The elements of x are visited bucket by bucket. Each key is hashed once.
       size_type x_size = 0u;
-      for (const_iterator ix = x.cbegin(), ex = x.cend(); ix != ex;){
-         std::pair<const_iterator, const_iterator> eqx(x.equal_range(key_of_value()(*ix))),
-                                                   eqy(y.equal_range(key_of_value()(*ix)));
-         const std::size_t x_group_size = boost::intrusive::iterator_udistance(eqx.first, eqx.second);
-         if (x_group_size != boost::intrusive::iterator_udistance(eqy.first, eqy.second) ||
-               !(priv_algo_is_permutation)(eqx.first, eqx.second, eqy.first)      ){
-            return false;
+      const size_type x_bucket_count = x.bucket_count();
+      for(size_type n = size_type(x.priv_get_cache_bucket_num()); n < x_bucket_count; ++n){
+         siterator ix(x.priv_bucket_lbegin(n));
+         siterator const ex(x.priv_bucket_lend(n));
+         while(ix != ex){
+            const key_type &key = key_of_value()(x.priv_value_from_siterator(ix));
+            std::size_t x_group_size;
+            siterator const ix_last = x.priv_equal_group_end
+               ( ix, ex, node_ops_t::priv_stored_hash(ix, store_hash_t()), key, x.priv_equal()
+               , unique_keys_t(), &x_group_size);
+
+            size_type y_bucket, y_group_size;
+            siterator const iy = y.priv_local_equal_range
+               (key, y.priv_hasher(), y.priv_equal(), y_bucket, y_group_size, unique_keys_t()).first;
+            if(x_group_size != y_group_size ||
+               !(priv_algo_is_permutation)( const_local_iterator(ix,      x.priv_value_traits_ptr())
+                                          , const_local_iterator(ix_last, x.priv_value_traits_ptr())
+                                          , const_local_iterator(iy,      y.priv_value_traits_ptr()))){
+               return false;
+            }
+            x_size += y_group_size;
+            ix = ix_last;
          }
-         x_size += size_type(x_group_size);
-         ix = eqx.second;
       }
       return constant_time_size || x_size == y.size();
    }
@@ -4427,6 +4441,37 @@ class hashtable_impl
       (siterator /*&it_first_in_group*/, detail::false_) BOOST_NOEXCEPT
    { }
 
+   //"first" is the first element equivalent to key in a bucket, "bend" the end of that bucket and
+   //"h" the hash of key (only used with compare_hash). Returns the end of the equivalent elements.
+   //If "pcnt" is not null, *pcnt is the number of equivalent elements.
+   //If Unique, at most one element is equivalent to key.
+   template<class KeyType, class KeyEqual, bool Unique>
+   siterator priv_equal_group_end
+      ( siterator const first, siterator const bend, std::size_t const h
+      , const KeyType &key, KeyEqual &equal_func, detail::bool_<Unique>, std::size_t *pcnt) const
+   {
+      (void)bend; (void)h; (void)key; (void)equal_func;  //Not used with optimize_multikey or Unique
+      siterator last(first);
+      BOOST_IF_CONSTEXPR(optimize_multikey){
+         (priv_go_to_last_in_group)(last, optimize_multikey_t());
+         ++last;
+         if(pcnt)
+            *pcnt = boost::intrusive::iterator_udistance(first, last);
+      }
+      else{
+         std::size_t cnt = 0;
+         do{
+            ++cnt;   //At least "first"
+            ++last;
+         }while(!Unique && last != bend &&
+               this->priv_is_value_equal_to_key
+               (this->priv_value_from_siterator(last), h, key, equal_func, compare_hash_t()));
+         if(pcnt)
+            *pcnt = cnt;
+      }
+      return last;
+   }
+
    //Searches the elements equivalent to key. If found, returns the first one, "previt" is the
    //node before it and "last" is the end of the equivalent elements in the bucket (the end of
    //the bucket if they are the last ones). If not found, returns priv_end_sit().
@@ -4434,29 +4479,15 @@ class hashtable_impl
    //If Unique, at most one element is equivalent to key.
    template<class KeyType, class KeyHasher, class KeyEqual, bool Unique>
    siterator priv_find_range
-      ( const KeyType &key, KeyHasher &hash_func, KeyEqual &equal_func, detail::bool_<Unique>
+      ( const KeyType &key, KeyHasher &hash_func, KeyEqual &equal_func, detail::bool_<Unique> unique_tag
       , size_type &bucket_number, siterator &previt, siterator &last, std::size_t *pcnt) const
    {
       std::size_t h;
       siterator const first = this->priv_find(key, hash_func, equal_func, bucket_number, h, previt);
       std::size_t cnt = 0;
       if(first != this->priv_end_sit()){
-         last = first;
-         BOOST_IF_CONSTEXPR(optimize_multikey){
-            (priv_go_to_last_in_group)(last, optimize_multikey_t());
-            ++last;
-            if(pcnt)
-               cnt = boost::intrusive::iterator_udistance(first, last);
-         }
-         else{
-            siterator const bend = this->priv_bucket_lend(bucket_number);
-            do{
-               ++cnt;   //At least one is found
-               ++last;
-            }while(!Unique && last != bend &&
-                  this->priv_is_value_equal_to_key
-                  (this->priv_value_from_siterator(last), h, key, equal_func, compare_hash_t()));
-         }
+         last = this->priv_equal_group_end
+            (first, this->priv_bucket_lend(bucket_number), h, key, equal_func, unique_tag, pcnt ? &cnt : 0);
       }
       if(pcnt)
          *pcnt = cnt;
