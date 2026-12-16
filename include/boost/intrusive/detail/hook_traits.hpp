@@ -69,18 +69,16 @@ struct bhtraits_base
          static_cast_from(pointer_traits<const_node_holder_ptr>::static_cast_from(n));
    }
 
-   inline static node_ptr to_node_ptr(reference value) BOOST_NOEXCEPT
+   BOOST_INTRUSIVE_FORCEINLINE static node_ptr to_node_ptr(reference value) BOOST_NOEXCEPT
    {
-      node_ptr p = pointer_traits<node_ptr>::pointer_to
+      return pointer_traits<node_ptr>::pointer_to
          (static_cast<node_reference>(static_cast<node_holder_reference>(value)));
-      return p;
    }
 
-   inline static const_node_ptr to_node_ptr(const_reference value) BOOST_NOEXCEPT
+   BOOST_INTRUSIVE_FORCEINLINE static const_node_ptr to_node_ptr(const_reference value) BOOST_NOEXCEPT
    {
-      const_node_ptr p = pointer_traits<const_node_ptr>::pointer_to
+      return pointer_traits<const_node_ptr>::pointer_to
          (static_cast<const_node_reference>(static_cast<const_node_holder_reference>(value)));
-      return p;
    }
 };
 
