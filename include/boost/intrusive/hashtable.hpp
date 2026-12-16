@@ -3418,12 +3418,10 @@ class hashtable_impl
    void clear_and_dispose(Disposer disposer) BOOST_NOEXCEPT
    {
       if(!constant_time_size || !this->empty()){
-         size_type num_buckets = size_type(this->priv_used_bucket_count());
-         bucket_ptr b = this->priv_bucket_pointer();
+         const std::size_t used_cnt = this->priv_used_bucket_count();
          typename internal_type::template typeof_node_disposer<Disposer>::type d(disposer, &this->priv_value_traits());
-         for(; num_buckets; ++b){
-            --num_buckets;
-            slist_node_algorithms::detach_and_dispose(b->get_node_ptr(), d);
+         for(std::size_t n = this->priv_get_cache_bucket_num(); n < used_cnt; ++n){
+            slist_node_algorithms::detach_and_dispose(this->priv_bucket(n).get_node_ptr(), d);
          }
          this->priv_size_traits().set_size(size_type(0));
       }
