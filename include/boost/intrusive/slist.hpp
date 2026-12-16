@@ -777,7 +777,6 @@ class BOOST_INTRUSIVE_EMPTY_BASES slist_impl
                         (detail::is_nothrow_range_iterator<Iterator, reference>::value))
       :  vtraits_holder_t(v_traits), base_t()
    {
-      this->set_default_constructed_state();
       //If the iterator throws, the destructor of base_t unlinks the
       //inserted elements (safe-mode and auto-unlink hooks)
       this->insert_after(this->cbefore_begin(), b, e);
@@ -801,7 +800,6 @@ class BOOST_INTRUSIVE_EMPTY_BASES slist_impl
       BOOST_NOEXCEPT_IF(::boost::move_detail::is_nothrow_move_constructible<value_traits>::value)
       :  vtraits_holder_t(::boost::move(x.priv_value_traits())), base_t()
    {
-      this->set_default_constructed_state();
       //Only the nodes and the size are transferred
       node_ops::move_all( this->get_root_node(), this->priv_last_ptr(), this->priv_size_traits()
                         , x.get_root_node(), x.priv_last_ptr(), x.priv_size_traits());
