@@ -76,21 +76,19 @@ class bstree_algorithms_base
    //! <b>Throws</b>: Nothing.
    static node_ptr prev_node(BOOST_INTRUSIVE_CPARAM(node_ptr) n) BOOST_NOEXCEPT
    {
-      node_ptr x(NodeTraits::get_parent(n));
       node_ptr const l(NodeTraits::get_left(n));
-      //Only the header and the root satisfy parent(parent(n)) == n.
-      //Then n is the header if its left node (leftmost) is the root or is not its child
-      if(!x || (NodeTraits::get_parent(x) == n && l && (l == x || NodeTraits::get_parent(l) != n))){
-         return NodeTraits::get_right(n);
-      }
-      else if(l){
+      if(l){   //The left node of the header is never null
+         //n is the header if its left node (leftmost or the header itself if the tree is empty)
+         //is not its child or is the root. The parent of any other node is not its left child
+         if(NodeTraits::get_parent(l) != n || NodeTraits::get_parent(n) == l)
+            return NodeTraits::get_right(n);
          return maximum(l);
       }
-      //n is a right child: the parent is the previous node
-      else if(n != NodeTraits::get_left(x)){
-         return x;
-      }
       else {
+         node_ptr x(NodeTraits::get_parent(n));
+         //n is a right child: the parent is the previous node
+         if(n != NodeTraits::get_left(x))
+            return x;
          node_ptr y(x);
          x = NodeTraits::get_parent(x);
          while(y == NodeTraits::get_left(x)){
