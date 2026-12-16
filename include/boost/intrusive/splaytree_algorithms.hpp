@@ -820,9 +820,8 @@ class splaytree_algorithms
             // zig
             rotate(n, t);
          }
-         else if ((NodeTraits::get_left(p) == n && NodeTraits::get_left(g) == p)    ||
-                  (NodeTraits::get_right(p) == n && NodeTraits::get_right(g) == p)  ){
-            // zig-zig
+         else if ((NodeTraits::get_left(p) == n) == (NodeTraits::get_left(g) == p)){
+            // zig-zig: n and p are both left children or both right children
             rotate(p, t);
             rotate(n, t);
          }
