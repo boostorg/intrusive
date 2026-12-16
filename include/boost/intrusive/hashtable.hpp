@@ -4519,19 +4519,13 @@ class hashtable_impl
       size_type bucket_num;
       siterator prev, last;
       std::size_t cnt = 0;
-      //With optimize_multikey, priv_erase_from_single_bucket counts the erased elements
       siterator const first = this->priv_find_range
-         (key, hash_func, equal_func, unique_tag, bucket_num, prev, last, optimize_multikey ? 0 : &cnt);
+         (key, hash_func, equal_func, unique_tag, bucket_num, prev, last, 0);
 
       if(first != this->priv_end_sit()){
-         BOOST_IF_CONSTEXPR(optimize_multikey){
-            cnt = node_ops_t::priv_erase_from_single_bucket
-               ( this->priv_bucket(bucket_num), prev, last
-               , this->make_node_disposer(disposer), optimize_multikey_t());
-         }
-         else{
-            slist_node_algorithms::unlink_after_and_dispose(prev.pointed_node(), last.pointed_node(), this->make_node_disposer(disposer));
-         }
+         //The whole group is erased, so the links of other groups do not change
+         cnt = slist_node_algorithms::unlink_after_and_dispose
+            (prev.pointed_node(), last.pointed_node(), this->make_node_disposer(disposer));
          this->priv_size_traits().set_size(size_type(this->priv_size_traits().get_size()-cnt));
          this->priv_erasure_update_cache();
       }
