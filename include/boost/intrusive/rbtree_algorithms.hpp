@@ -499,16 +499,15 @@ class rbtree_algorithms
                if(!w_right || NodeTraits::get_color(w_right) == NodeTraits::black()){
                   NodeTraits::set_color(w_left, NodeTraits::black());
                   NodeTraits::set_color(w, NodeTraits::red());
-                  bstree_algo::rotate_right(w, w_left, NodeTraits::get_parent(w), header);
-                  w = NodeTraits::get_right(x_parent);
-                  BOOST_INTRUSIVE_INVARIANT_ASSERT(w);
+                  bstree_algo::rotate_right(w, w_left, x_parent, header);
+                  w = w_left;  //w_left is now the right child of x_parent
                }
                NodeTraits::set_color(w, NodeTraits::get_color(x_parent));
                NodeTraits::set_color(x_parent, NodeTraits::black());
                const node_ptr new_wright(NodeTraits::get_right(w));
                if(new_wright)
                   NodeTraits::set_color(new_wright, NodeTraits::black());
-               bstree_algo::rotate_left(x_parent, NodeTraits::get_right(x_parent), NodeTraits::get_parent(x_parent), header);
+               bstree_algo::rotate_left(x_parent, w, NodeTraits::get_parent(x_parent), header);
                break;
             }
          }
@@ -535,16 +534,15 @@ class rbtree_algorithms
                if(!w_left || NodeTraits::get_color(w_left) == NodeTraits::black()){
                   NodeTraits::set_color(w_right, NodeTraits::black());
                   NodeTraits::set_color(w, NodeTraits::red());
-                  bstree_algo::rotate_left(w, w_right, NodeTraits::get_parent(w), header);
-                  w = NodeTraits::get_left(x_parent);
-                  BOOST_INTRUSIVE_INVARIANT_ASSERT(w);
+                  bstree_algo::rotate_left(w, w_right, x_parent, header);
+                  w = w_right;  //w_right is now the left child of x_parent
                }
                NodeTraits::set_color(w, NodeTraits::get_color(x_parent));
                NodeTraits::set_color(x_parent, NodeTraits::black());
                const node_ptr new_wleft(NodeTraits::get_left(w));
                if(new_wleft)
                   NodeTraits::set_color(new_wleft, NodeTraits::black());
-               bstree_algo::rotate_right(x_parent, NodeTraits::get_left(x_parent), NodeTraits::get_parent(x_parent), header);
+               bstree_algo::rotate_right(x_parent, w, NodeTraits::get_parent(x_parent), header);
                break;
             }
          }
