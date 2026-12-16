@@ -1454,6 +1454,9 @@ factor:
    and rehashing if needed, so that `capacity` elements (or `n` more elements)
    fit without exceeding the maximum load factor. Call one of them before every
    insertion. Optimization: A single call for a whole batch grows the array only once.
+   [*Caution]: `reserve_additional` needs to call `c.size()`, so for
+   `constant_time_size<false>` containers is linear: make one call for the whole
+   batch, or use `reserve` with an element count maintained by the user.
 
 *  [*`max_load_factor()`], [*`load_factor(c)`], [*`max_load()`] and
    [*`bucket_count()`]: load factor observers and modifier.

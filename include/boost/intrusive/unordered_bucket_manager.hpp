@@ -407,6 +407,11 @@ class BOOST_INTRUSIVE_EMPTY_BASES bucket_array_manager
 //!    so the load factor invariant is maintained. For a batch of \c n
 //!    elements, one <tt>reserve_additional(c, n)</tt> call grows the array
 //!    at most once; a call per element grows it step by step.
+//!  - <tt>reserve_additional</tt> calls <tt>c.size()</tt>, which is linear if
+//!    the container uses <tt>constant_time_size<false></tt>: a call per
+//!    element makes the insertion of \c n elements quadratic. With those
+//!    containers make one call for the whole batch, or call <tt>reserve</tt>
+//!    with an element count maintained by the user.
 //!  - The manager holds only the operations that need the bucket array or
 //!    the load factor. Every other operation is done on the container
 //!    itself: insertions (insert, insert_check/insert_commit), lookups
@@ -600,6 +605,8 @@ class unordered_bucket_manager
    #endif
 
    //! <b>Effects</b>: Returns the current load factor of the container.
+   //!
+   //! <b>Complexity</b>: The complexity of <tt>c.size()</tt>.
    BOOST_INTRUSIVE_FORCEINLINE float load_factor(const hashtable_type &c) const BOOST_NOEXCEPT
    {  return base_t::load_factor(c.size());  }
 
@@ -621,6 +628,10 @@ class unordered_bucket_manager
    //!
    //! <b>Returns</b>: true if a rehash took place (all iterators into \c c
    //!   are invalidated; pointers and references remain valid).
+   //!
+   //! <b>Complexity</b>: Constant if no rehash takes place (<tt>c.size()</tt>
+   //!   is not called). Otherwise, the complexity of hashtable::rehash plus
+   //!   linear to the number of new buckets.
    //!
    //! <b>Throws</b>: If the allocator throws, or if the container's hasher
    //!   throws during rehashing. Only the basic guarantee is provided if the
@@ -646,6 +657,11 @@ class unordered_bucket_manager
    //! <b>Returns</b>: true if a rehash took place (all iterators into \c c
    //!   are invalidated; pointers and references remain valid).
    //!
+   //! <b>Complexity</b>: The complexity of <tt>c.size()</tt> plus the
+   //!   complexity of reserve(). If the container does not have a constant-time
+   //!   size, each call is linear to the elements and the buckets, even if no
+   //!   rehash takes place.
+   //!
    //! <b>Throws</b>: If the allocator throws, or if the container's hasher
    //!   throws during rehashing. Only the basic guarantee is provided if the
    //!   hasher throws: the container is left empty (see the note of rehash()).
@@ -660,6 +676,10 @@ class unordered_bucket_manager
    //!
    //! <b>Returns</b>: true if a rehash took place (all iterators into \c c
    //!   are invalidated; pointers and references remain valid).
+   //!
+   //! <b>Complexity</b>: The complexity of <tt>c.size()</tt> if no rehash takes
+   //!   place. Otherwise, the complexity of hashtable::rehash plus linear to the
+   //!   number of new buckets.
    //!
    //! <b>Throws</b>: If the allocator throws, or if the container's hasher
    //!   throws during rehashing. If the allocator throws, nothing is modified.
