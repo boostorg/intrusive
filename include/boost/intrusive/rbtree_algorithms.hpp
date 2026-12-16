@@ -558,11 +558,13 @@ class rbtree_algorithms
       NodeTraits::set_color(p, NodeTraits::red());
       while(1){
          node_ptr p_parent(NodeTraits::get_parent(p));
-         const node_ptr p_grandparent(NodeTraits::get_parent(p_parent));
-         if(p_parent == header || NodeTraits::get_color(p_parent) == NodeTraits::black() || p_grandparent == header){
+         if(p_parent == header || NodeTraits::get_color(p_parent) == NodeTraits::black()){
             break;
          }
 
+         //p_parent is red and the root is always black, so p_parent is not the root
+         const node_ptr p_grandparent(NodeTraits::get_parent(p_parent));
+         BOOST_INTRUSIVE_INVARIANT_ASSERT(p_grandparent != header);
          NodeTraits::set_color(p_grandparent, NodeTraits::red());
          node_ptr const p_grandparent_left (NodeTraits::get_left (p_grandparent));
          bool const p_parent_is_left_child = p_parent == p_grandparent_left;
