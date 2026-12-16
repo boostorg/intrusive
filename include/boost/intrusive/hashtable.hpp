@@ -437,6 +437,14 @@ struct group_functions
    BOOST_INTRUSIVE_FORCEINLINE static bool is_first_in_group(node_ptr ptr)
    {  return node_traits::get_next(group_traits::get_next(ptr)) != ptr;  }
 
+   //"prev" is the node visited before "n" when a container is traversed, or null if "n" is the
+   //first one. The group link of "n" is "prev" only if both nodes are in the same group: the
+   //group link of the first node of a group is the last node of that group.
+   BOOST_INTRUSIVE_FORCEINLINE static bool is_in_group_of_prev(node_ptr prev, node_ptr n, detail::true_)
+   {  return group_traits::get_next(n) == prev;  }
+
+   BOOST_INTRUSIVE_FORCEINLINE static bool is_in_group_of_prev(node_ptr, node_ptr, detail::false_)
+   {  return false;  }
 
    BOOST_INTRUSIVE_FORCEINLINE static void insert_in_group(node_ptr first_in_group, node_ptr n, detail::true_)
    {  group_algorithms::link_after(first_in_group, n);  }
@@ -4214,12 +4222,13 @@ class hashtable_impl
          }
          else{
             //Unlike previous cloning algorithm, this can throw
-            //if cloner, hasher or comparison functor throw
+            //if cloner or hasher throw
             typedef typename detail::if_c< detail::is_const<MaybeConstHashtableImpl>::value
                                          , typename MaybeConstHashtableImpl::const_iterator
                                          , typename MaybeConstHashtableImpl::iterator
                                          >::type clone_iterator;
             clone_iterator b(src.begin()), e(src.end());
+            node_ptr prev_n = node_ptr();
             detail::exception_disposer<hashtable_impl, Disposer> rollback(*this, disposer);
             for(; b != e; ++b){
                //No need to check for duplicates and insert it in the first position
@@ -4229,7 +4238,11 @@ class hashtable_impl
                typedef typename detail::if_c
                   <detail::is_const<MaybeConstHashtableImpl>::value, const_reference, reference>::type reference_type;
                reference_type r = *b;
-               this->priv_clone_front_in_bucket<reference_type>(bucket_number, r, hash_to_store, cloner);
+               node_ptr const n(dcast_bucket_ptr<node>(b.slist_it().pointed_node()));
+               this->priv_clone_front_in_bucket<reference_type>
+                  ( bucket_number, r, hash_to_store
+                  , group_functions_t::is_in_group_of_prev(prev_n, n, optimize_multikey_t()), cloner);
+               prev_n = n;
             }
             rollback.release();
          }
@@ -4239,18 +4252,16 @@ class hashtable_impl
    template<class ValueReference, class Cloner>
    void priv_clone_front_in_bucket( size_type const bucket_number
                                   , typename detail::identity<ValueReference>::type src_ref
-                                  , std::size_t const hash_to_store, Cloner cloner)
+                                  , std::size_t const hash_to_store
+                                  , bool const next_is_in_group, Cloner cloner)
    {
       //No need to check for duplicates and insert it in the first position
       //as this is an unordered container. So use minimal insertion code
       bucket_type &cur_bucket = this->priv_bucket(bucket_number);
       siterator const prev(cur_bucket.get_node_ptr());
-      //Just check if the cloned node is equal to the first inserted value in the new bucket
-      //as equal src values were contiguous and they should be already inserted in the
-      //destination bucket.
-      bool const next_is_in_group = optimize_multikey && !this->priv_bucket_empty(bucket_number) &&
-         this->priv_equal()( key_of_value()(src_ref)
-                           , key_of_value()(this->priv_value_from_siterator(++siterator(prev))));
+      //If src_ref is in the group of the previously cloned value, the clone of that value
+      //is the first one in the destination bucket, as equal values have the same hash.
+      BOOST_INTRUSIVE_INVARIANT_ASSERT(!next_is_in_group || !this->priv_bucket_empty(bucket_number));
       this->priv_insert_equal_after_find(*cloner(src_ref), bucket_number, hash_to_store, prev, next_is_in_group);
    }
 
@@ -4261,6 +4272,7 @@ class hashtable_impl
       const size_type src_bucket_count = src.bucket_count();
       const size_type dst_bucket_count = this->bucket_count();
       size_type constructed = 0;
+      node_ptr prev_n = node_ptr();
       typedef typename internal_type::template typeof_node_disposer<Disposer>::type NodeDisposer;
       NodeDisposer node_disp(disposer, &this->priv_value_traits());
 
@@ -4281,8 +4293,11 @@ class hashtable_impl
                typedef typename detail::if_c
                   <detail::is_const<MaybeConstHashtableImpl>::value, const_reference, reference>::type reference_type;
                reference_type r = this->priv_value_from_siterator(b);
+               node_ptr const n(dcast_bucket_ptr<node>(b.pointed_node()));
                this->priv_clone_front_in_bucket<reference_type>
-                  (new_n, r, node_ops_t::priv_stored_hash(b, store_hash_t()), cloner);
+                  ( new_n, r, node_ops_t::priv_stored_hash(b, store_hash_t())
+                  , group_functions_t::is_in_group_of_prev(prev_n, n, optimize_multikey_t()), cloner);
+               prev_n = n;
             }
          }
       }
