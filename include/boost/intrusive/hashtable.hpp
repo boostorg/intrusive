@@ -4091,13 +4091,15 @@ class hashtable_impl
       }
 
       //The elements of x are visited bucket by bucket. Each key is hashed once.
+      //A named functor avoids GCC's false positive -Wdangling-reference.
+      key_of_value key_extractor;
       size_type x_size = 0u;
       const size_type x_bucket_count = size_type(x.priv_used_bucket_count());
       for(size_type n = size_type(x.priv_get_cache_bucket_num()); n < x_bucket_count; ++n){
          siterator ix(x.priv_bucket_lbegin(n));
          siterator const ex(x.priv_bucket_lend(n));
          while(ix != ex){
-            const key_type &key = key_of_value()(x.priv_value_from_siterator(ix));
+            const key_type &key = key_extractor(x.priv_value_from_siterator(ix));
             std::size_t x_group_size;
             siterator const ix_last = x.priv_equal_group_end
                ( ix, ex, node_ops_t::priv_stored_hash(ix, store_hash_t()), key, x.priv_equal()
