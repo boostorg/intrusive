@@ -1458,8 +1458,7 @@ factor:
    `constant_time_size<false>` containers is linear: make one call for the whole
    batch, or use `reserve` with an element count maintained by the user.
 
-*  [*`max_load_factor()`], [*`load_factor(c)`], [*`max_load()`] and
-   [*`bucket_count()`]: load factor observers and modifier.
+*  [*`max_load_factor()`], [*`load_factor(c)`] and [*`bucket_count()`]: load factor observers and modifier.
 
 *  [*`rehash(c, hint)`] and [*`shrink_to_fit(c)`]: set the bucket count
    explicitly. These operations can reduce the bucket array.
