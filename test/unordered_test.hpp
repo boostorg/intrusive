@@ -899,6 +899,38 @@ void test_unordered<ContainerDefiner>::test_begin_after_rehash(detail::true_)   
          check_begin(testset, num_elements);
       testset.clear();
    }
+
+   //Operations that visit the used buckets, with all split counts (zero with a single bucket)
+   typedef typename unordered_type::iterator iterator;
+   typedef typename unordered_type::key_of_value key_of_value;
+   for(std::size_t num_buckets = 1u; num_buckets <= std::size_t(sizes::Normal); num_buckets *= 2u){
+      typename unordered_type::bucket_type buckets[sizes::Normal + ExtraBuckets];
+      unordered_type testset(bucket_traits(
+         pointer_traits<bucket_ptr>::pointer_to(buckets[0]), num_buckets + ExtraBuckets));
+      do{
+         BOOST_TEST(testset.empty());
+         testset.insert(values.begin(), values.end());
+         BOOST_TEST(!testset.empty());
+         BOOST_TEST(testset.size() == 2u);
+         BOOST_TEST(testset == testset);
+         check_begin(testset, 2u);
+         for(iterator it = testset.begin(), itend = testset.end(); it != itend; ){
+            const std::pair<iterator, iterator> r(testset.equal_range(key_of_value()(*it)));
+            BOOST_TEST(r.first == it);
+            BOOST_TEST(r.second == ++it);
+         }
+         testset.erase(testset.begin(), testset.end());
+         check_begin(testset, 0u);
+         testset.insert(values.begin(), values.end());
+         testset.clear();
+         check_begin(testset, 0u);
+         testset.insert(values.begin(), values.end());
+         testset.clear_and_dispose(detail::null_disposer());
+         check_begin(testset, 0u);
+         testset.clear();  //Already empty
+         check_begin(testset, 0u);
+      } while(num_buckets > 1u && testset.incremental_rehash(true));
+   }
 }
 
 //test: rehash and full_rehash must keep groups of equivalent elements

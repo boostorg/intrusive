@@ -2079,11 +2079,26 @@ struct hashdata_internal
    ~hashdata_internal() requires (ValueTraits::link_mode == normal_link) = default;
    #endif
 
+   //Number of buckets that can hold elements. With incremental hashing the buckets from
+   //split_count() on are empty (the split count is only zero if there are less than two buckets)
+   std::size_t priv_used_bucket_count() const BOOST_NOEXCEPT
+   {
+      BOOST_IF_CONSTEXPR(incremental){
+         const std::size_t split = this->split_count();
+         return split ? split : this->priv_usable_bucket_count();
+      }
+      else{
+         return this->priv_usable_bucket_count();
+      }
+   }
+
    void priv_clear_buckets()
    {
       const std::size_t cache_num = this->priv_get_cache_bucket_num();
-      node_ops_t::template priv_clear_buckets<safemode_or_autounlink>
-         (this->priv_get_cache(), this->priv_usable_bucket_count() - cache_num);
+      const std::size_t used_cnt  = this->priv_used_bucket_count();
+      if(cache_num < used_cnt)   //The cache is the end of the bucket array if the container is empty
+         node_ops_t::template priv_clear_buckets<safemode_or_autounlink>
+            (this->priv_get_cache(), used_cnt - cache_num);
    }
 
    void priv_clear_buckets_and_cache()
@@ -2871,7 +2886,8 @@ class hashtable_impl
          return this->begin() == this->end();
       }
       else{
-         return node_ops_t::priv_all_buckets_empty(this->priv_bucket_pointer(), this->priv_usable_bucket_count());
+         return node_ops_t::priv_all_buckets_empty
+            (this->priv_bucket_pointer(), this->priv_used_bucket_count());
       }
    }
 
@@ -2886,7 +2902,8 @@ class hashtable_impl
       BOOST_IF_CONSTEXPR(constant_time_size)
          return this->priv_size_traits().get_size();
       else{
-         const std::size_t len = node_ops_t::priv_count_elements(this->priv_bucket_pointer(), this->priv_usable_bucket_count());
+         const std::size_t len = node_ops_t::priv_count_elements
+            (this->priv_bucket_pointer(), this->priv_used_bucket_count());
          BOOST_INTRUSIVE_INVARIANT_ASSERT((len <= SizeType(-1)));
          return size_type(len);
       }
@@ -3315,11 +3332,11 @@ class hashtable_impl
    {
       if(b != e){
          //Get the bucket number of both iterators. For the end iterator,
-         //the range ends at the end of the last bucket
+         //the range ends at the end of the last used bucket
          size_type const first_bucket_num = this->priv_get_bucket_num(b);
          bool const last_is_end = e == this->end();
          size_type const last_bucket_num = last_is_end
-            ? size_type(this->bucket_count() - 1u) : this->priv_get_bucket_num(e);
+            ? size_type(this->priv_used_bucket_count() - 1u) : this->priv_get_bucket_num(e);
          size_type const num_erased = (size_type)node_ops_t::priv_erase_range
             ( this->priv_bucket_pointer(), b.slist_it(), first_bucket_num, e.slist_it(), last_bucket_num, last_is_end
             , this->make_node_disposer(disposer), optimize_multikey_t());
@@ -3401,7 +3418,7 @@ class hashtable_impl
    void clear_and_dispose(Disposer disposer) BOOST_NOEXCEPT
    {
       if(!constant_time_size || !this->empty()){
-         size_type num_buckets = this->bucket_count();
+         size_type num_buckets = size_type(this->priv_used_bucket_count());
          bucket_ptr b = this->priv_bucket_pointer();
          typename internal_type::template typeof_node_disposer<Disposer>::type d(disposer, &this->priv_value_traits());
          for(; num_buckets; ++b){
@@ -4077,7 +4094,7 @@ class hashtable_impl
 
       //The elements of x are visited bucket by bucket. Each key is hashed once.
       size_type x_size = 0u;
-      const size_type x_bucket_count = x.bucket_count();
+      const size_type x_bucket_count = size_type(x.priv_used_bucket_count());
       for(size_type n = size_type(x.priv_get_cache_bucket_num()); n < x_bucket_count; ++n){
          siterator ix(x.priv_bucket_lbegin(n));
          siterator const ex(x.priv_bucket_lend(n));
@@ -4583,7 +4600,7 @@ class hashtable_impl
       }
       else{
          r.bucket_first = this->priv_bucket_ptr(n_bucket);
-         const size_type max_bucket = this->bucket_count();
+         const size_type max_bucket = size_type(this->priv_used_bucket_count());
          do{
             ++n_bucket;
          } while (n_bucket != max_bucket && this->priv_bucket_empty(n_bucket));
