@@ -9,6 +9,7 @@
 // See http://www.boost.org/libs/intrusive for documentation.
 //
 /////////////////////////////////////////////////////////////////////////////
+#include <boost/config.hpp>
 #include <boost/intrusive/list.hpp>
 #include <boost/intrusive/slist.hpp>
 #include <boost/intrusive/set.hpp>
@@ -45,13 +46,17 @@ class MyClass
 //Copies and moves of the value traits
 int vtraits_copies = 0;
 int vtraits_moves  = 0;
+#if !defined(BOOST_NO_EXCEPTIONS)
 //If true, the copies and moves of the value traits throw
 bool vtraits_throw = false;
+#endif
 
 void count_vtraits(int &n)
 {
+   #if !defined(BOOST_NO_EXCEPTIONS)
    if(vtraits_throw)
       throw int(0);
+   #endif
    ++n;
 }
 
@@ -220,6 +225,7 @@ bool test_swap(Container &a, Container &b, swap_data<Node> &d)
       insert_value(a, d.values1[i]);
       insert_value(b, d.values2[i]);
    }
+   #if !defined(BOOST_NO_EXCEPTIONS)
    {
       vtraits_throw = true;
       bool thrown = false;
@@ -233,6 +239,7 @@ bool test_swap(Container &a, Container &b, swap_data<Node> &d)
       if(!thrown || !holds_values(a, d.values1) || !holds_values(b, d.values2))
          return false;
    }
+   #endif   //!defined(BOOST_NO_EXCEPTIONS)
    //The swap of the value traits is not noexcept
    #if !defined(BOOST_NO_CXX11_NOEXCEPT)
    BOOST_INTRUSIVE_STATIC_ASSERT(( !noexcept(a.swap(b)) ));
