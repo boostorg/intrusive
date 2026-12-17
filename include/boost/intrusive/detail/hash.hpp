@@ -134,7 +134,9 @@ template<class T> struct hash_float_impl<T, 96>
    }
 };
 
-#if (LDBL_MAX_10_EXP == 4932)
+//x87 extended and IEEE quadruple precision have the same exponent range
+//(LDBL_MAX_10_EXP == 4932), only the mantissa size tells them apart.
+#if (LDBL_MANT_DIG == 64)
 
 // 80 bit long double in 16 bytes
 template<class T> struct hash_float_impl<T, 128>
@@ -154,8 +156,8 @@ template<class T> struct hash_float_impl<T, 128>
 };
 
 #else
-// 128 bit long double: IEEE quadruple precision (LDBL_MAX_10_EXP > 4932)
-// or double-double, as on PowerPC (LDBL_MAX_10_EXP == 308)
+// 128 bit long double: IEEE quadruple precision (LDBL_MANT_DIG == 113)
+// or double-double, as on PowerPC (LDBL_MANT_DIG == 106)
 template<class T> struct hash_float_impl<T, 128>
 {
    static std::size_t fn( T v ) BOOST_NOEXCEPT
@@ -181,7 +183,7 @@ template<class T> struct hash_float_impl<T, 128>
       return (hash_mix)( seed );
    }
 };
-#endif   //#if (LDBL_MAX_10_EXP  == 4932)
+#endif   //#if (LDBL_MANT_DIG == 64)
 
 template <typename T>
 BOOST_INTRUSIVE_FORCEINLINE typename enable_if_c<is_floating_point<T>::value, std::size_t>::type
