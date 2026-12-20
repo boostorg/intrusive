@@ -75,8 +75,9 @@ using boost::move_detail::is_unsigned;
 using boost::move_detail::is_trivially_copyable;
 
 //Parameter type for a pointer that the function only reads. If the pointer is trivially
-//copyable, it is a value. Else it is a const reference, to avoid the inefficient copy of
-//non-trivial pointers (e.g. offset_ptr).
+//copyable, it is a const value. Else it is a const reference, to avoid the inefficient copy of
+//non-trivial pointers (e.g. offset_ptr). In both cases the compiler rejects a change of the
+//parameter. The top-level const of the value does not change the function type.
 //
 //A const reference can alias the object that the function writes. Use it only if one
 //of these conditions is true:
@@ -91,7 +92,7 @@ using boost::move_detail::is_trivially_copyable;
 template<class Ptr>
 struct ptr_cparam
 {
-   typedef typename if_c<is_trivially_copyable<Ptr>::value, Ptr, const Ptr&>::type type;
+   typedef typename if_c<is_trivially_copyable<Ptr>::value, const Ptr, const Ptr&>::type type;
 };
 
 template<std::size_t S>
