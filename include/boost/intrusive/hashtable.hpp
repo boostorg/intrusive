@@ -183,7 +183,7 @@ template<class Bucket, class Algo, class Disposer, class SizeType>
 class exception_bucket_disposer
 {
    Bucket         *cont_;
-   Disposer       &disp_;
+   const Disposer &disp_;
    const SizeType &constructed_;
 
    exception_bucket_disposer(const exception_bucket_disposer&);
@@ -192,7 +192,7 @@ class exception_bucket_disposer
    public:
 
    BOOST_INTRUSIVE_FORCEINLINE exception_bucket_disposer
-      (Bucket *cont, Disposer &disp, const SizeType &constructed)
+      (Bucket *cont, const Disposer &disp, const SizeType &constructed)
       :  cont_(cont), disp_(disp), constructed_(constructed)
    {}
 
@@ -4195,7 +4195,7 @@ class hashtable_impl
 
       typedef typename internal_type::template typeof_node_disposer<detail::null_disposer>::type NodeDisposer;
       typedef exception_bucket_disposer<bucket_type, slist_node_algorithms, NodeDisposer, size_type> ArrayDisposer;
-      NodeDisposer nd(this->make_node_disposer(detail::null_disposer()));
+      const NodeDisposer nd(this->make_node_disposer(detail::null_disposer()));
       //The sentinel bucket of the old array is unset before the hasher is called. It must be
       //destroyed after the rollback functions, as with a bigger new bucket array in the same
       //buffer the old sentinel bucket is a bucket of the new array.
@@ -4305,7 +4305,7 @@ class hashtable_impl
       size_type constructed = 0;
       node_ptr prev_n = node_ptr();
       typedef typename internal_type::template typeof_node_disposer<Disposer>::type NodeDisposer;
-      NodeDisposer node_disp(disposer, &this->priv_value_traits());
+      const NodeDisposer node_disp(disposer, &this->priv_value_traits());
 
       //If the cloner throws, the clones are in the buckets of the destination
       //array (smaller or bigger than the number of source buckets already processed)

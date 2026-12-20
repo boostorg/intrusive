@@ -31,13 +31,13 @@ template<class Container, class Disposer>
 class exception_disposer
 {
    Container *cont_;
-   Disposer  &disp_;
+   const Disposer &disp_;
 
    exception_disposer(const exception_disposer&);
    exception_disposer &operator=(const exception_disposer&);
 
    public:
-   BOOST_INTRUSIVE_FORCEINLINE exception_disposer(Container &cont, Disposer &disp)
+   BOOST_INTRUSIVE_FORCEINLINE exception_disposer(Container &cont, const Disposer &disp)
       :  cont_(&cont), disp_(disp)
    {}
 
