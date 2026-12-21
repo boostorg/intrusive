@@ -4149,7 +4149,7 @@ class hashtable_impl
    //(shared by all value types) or the hash value calculated with the hasher
    typedef hashtable_value_hasher<value_traits, hasher, key_of_value>   value_hasher_t;
 
-   BOOST_INTRUSIVE_FORCEINLINE hashtable_stored_hash<node_traits> priv_node_hasher(detail::true_)
+   BOOST_INTRUSIVE_FORCEINLINE hashtable_stored_hash<node_traits> priv_node_hasher(detail::true_) const
    {  return hashtable_stored_hash<node_traits>();  }
 
    BOOST_INTRUSIVE_FORCEINLINE value_hasher_t priv_node_hasher(detail::false_)
@@ -4611,32 +4611,32 @@ class hashtable_impl
       return r;
    }
 
-   BOOST_INTRUSIVE_FORCEINLINE size_type priv_get_bucket_num(const_iterator it) BOOST_NOEXCEPT
+   BOOST_INTRUSIVE_FORCEINLINE size_type priv_get_bucket_num(const_iterator it) const BOOST_NOEXCEPT
    {  return this->priv_get_bucket_num(it, linear_buckets_t());  }
 
-   BOOST_INTRUSIVE_FORCEINLINE size_type priv_get_bucket_num(const_iterator it, detail::true_) BOOST_NOEXCEPT //linear
+   BOOST_INTRUSIVE_FORCEINLINE size_type priv_get_bucket_num(const_iterator it, detail::true_) const BOOST_NOEXCEPT //linear
    {  return size_type(it.get_bucket_ptr() - this->priv_bucket_pointer());   }
 
-   BOOST_INTRUSIVE_FORCEINLINE size_type priv_get_bucket_num(const_iterator it, detail::false_) BOOST_NOEXCEPT //!linear
+   BOOST_INTRUSIVE_FORCEINLINE size_type priv_get_bucket_num(const_iterator it, detail::false_) const BOOST_NOEXCEPT //!linear
    {  return this->priv_get_bucket_num_hash_dispatch(it.slist_it(), store_hash_t());  }
 
-   BOOST_INTRUSIVE_FORCEINLINE size_type priv_get_bucket_num_hash_dispatch(siterator it, detail::true_) BOOST_NOEXCEPT    //store_hash
+   BOOST_INTRUSIVE_FORCEINLINE size_type priv_get_bucket_num_hash_dispatch(siterator it, detail::true_) const BOOST_NOEXCEPT    //store_hash
    {  return (size_type)this->priv_hash_to_nbucket(node_ops_t::priv_stored_hash(it, store_hash_t()));  }
 
-   BOOST_INTRUSIVE_FORCEINLINE size_type priv_get_bucket_num_hash_dispatch(siterator it, detail::false_) BOOST_NOEXCEPT   //NO store_hash
+   BOOST_INTRUSIVE_FORCEINLINE size_type priv_get_bucket_num_hash_dispatch(siterator it, detail::false_) const BOOST_NOEXCEPT   //NO store_hash
    {
       return static_cast<size_type>(node_ops_t::template priv_bucket_num_from_node<optimize_multikey>
          (this->priv_bucket_pointer(), this->priv_usable_bucket_count(), it.pointed_node()));
    }
 
 
-   BOOST_INTRUSIVE_FORCEINLINE bucket_ptr priv_get_bucket_ptr(const_iterator it) BOOST_NOEXCEPT
+   BOOST_INTRUSIVE_FORCEINLINE bucket_ptr priv_get_bucket_ptr(const_iterator it) const BOOST_NOEXCEPT
    {  return this->priv_get_bucket_ptr(it, linear_buckets_t());  }
 
-   BOOST_INTRUSIVE_FORCEINLINE bucket_ptr priv_get_bucket_ptr(const_iterator it, detail::true_) BOOST_NOEXCEPT //linear
+   BOOST_INTRUSIVE_FORCEINLINE bucket_ptr priv_get_bucket_ptr(const_iterator it, detail::true_) const BOOST_NOEXCEPT //linear
    {  return it.get_bucket_ptr();   }
 
-   BOOST_INTRUSIVE_FORCEINLINE bucket_ptr priv_get_bucket_ptr(const_iterator it, detail::false_) BOOST_NOEXCEPT //!linear
+   BOOST_INTRUSIVE_FORCEINLINE bucket_ptr priv_get_bucket_ptr(const_iterator it, detail::false_) const BOOST_NOEXCEPT //!linear
    {  return this->priv_bucket_ptr(this->priv_get_bucket_num_hash_dispatch(it.slist_it(), store_hash_t()));  }
 
    /// @endcond

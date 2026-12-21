@@ -50,10 +50,10 @@ struct operator_new_allocator
    typedef T *                   pointer;
    typedef std::size_t           size_type;
 
-   BOOST_INTRUSIVE_FORCEINLINE pointer allocate(size_type n)
+   BOOST_INTRUSIVE_FORCEINLINE pointer allocate(size_type n) const
    {  return static_cast<pointer>(::operator new(n * sizeof(T)));  }
 
-   BOOST_INTRUSIVE_FORCEINLINE void deallocate(pointer p, size_type)
+   BOOST_INTRUSIVE_FORCEINLINE void deallocate(pointer p, size_type) const
    {  ::operator delete(static_cast<void *>(p));  }
 };
 

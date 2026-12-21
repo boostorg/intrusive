@@ -36,7 +36,9 @@ struct empty_node_checker
 
    struct return_type {};
 
-   BOOST_INTRUSIVE_FORCEINLINE void operator () (const_node_ptr, const return_type&, const return_type&, return_type&) {}
+   BOOST_INTRUSIVE_FORCEINLINE void operator ()
+      (const_node_ptr, const return_type&, const return_type&, return_type&) const
+   {}
 };
 
 }  //namespace detail{

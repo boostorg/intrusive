@@ -113,7 +113,7 @@ struct node_null_disposer
    BOOST_INTRUSIVE_FORCEINLINE node_null_disposer(null_disposer, const void *) BOOST_NOEXCEPT
    {}
 
-   BOOST_INTRUSIVE_FORCEINLINE void operator()(node_ptr p) BOOST_NOEXCEPT
+   BOOST_INTRUSIVE_FORCEINLINE void operator()(node_ptr p) const BOOST_NOEXCEPT
    {  NodeAlgorithms::init(p);   }
 };
 
@@ -131,7 +131,7 @@ struct node_noop_disposer
    {}
 
    template<class NodePtr>
-   BOOST_INTRUSIVE_FORCEINLINE void operator()(const NodePtr &) BOOST_NOEXCEPT
+   BOOST_INTRUSIVE_FORCEINLINE void operator()(const NodePtr &) const BOOST_NOEXCEPT
    {}
 };
 
