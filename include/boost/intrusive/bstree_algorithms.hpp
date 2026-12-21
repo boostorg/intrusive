@@ -241,7 +241,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    //! <b>Throws</b>: Nothing.
    inline static node_ptr root_node(BOOST_INTRUSIVE_CPARAM(const_node_ptr) header) BOOST_NOEXCEPT
    {
-      node_ptr p = node_traits::get_parent(header);
+      const node_ptr p = node_traits::get_parent(header);
       return p ? p : detail::uncast(header);
    }
 
@@ -288,7 +288,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
       if(node1 == node2)
          return;
 
-      node_ptr header1(base_type::get_header(node1)), header2(base_type::get_header(node2));
+      const node_ptr header1(base_type::get_header(node1)), header2(base_type::get_header(node2));
       swap_nodes(node1, header1, node2, header2);
    }
 
@@ -621,7 +621,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    template<class Disposer>
    static void clear_and_dispose(node_ptr header, Disposer disposer) BOOST_NOEXCEPT
    {
-      node_ptr source_root = NodeTraits::get_parent(header);
+      const node_ptr source_root = NodeTraits::get_parent(header);
       if(!source_root)
          return;
       dispose_subtree(source_root, disposer);
@@ -681,7 +681,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    static std::size_t size(BOOST_INTRUSIVE_CPARAM(const_node_ptr) header) BOOST_NOEXCEPT
    {
       node_ptr beg(begin_node(header));
-      node_ptr end(end_node(header));
+      const node_ptr end(end_node(header));
       std::size_t i = 0;
       for(;beg != end; beg = base_type::next_node(beg)) ++i;
       return i;
@@ -717,7 +717,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
       NodeTraits::set_right(header2, tmp);
 
       //Now test parent
-      node_ptr h1_parent(NodeTraits::get_parent(header1));
+      const node_ptr h1_parent(NodeTraits::get_parent(header1));
       if(h1_parent){
          NodeTraits::set_parent(h1_parent, header1);
       }
@@ -726,7 +726,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
          NodeTraits::set_right(header1, header1);
       }
 
-      node_ptr h2_parent(NodeTraits::get_parent(header2));
+      const node_ptr h2_parent(NodeTraits::get_parent(header2));
       if(h2_parent){
          NodeTraits::set_parent(h2_parent, header2);
       }
@@ -783,8 +783,8 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    static node_ptr find
       (BOOST_INTRUSIVE_CPARAM(const_node_ptr) header, const KeyType &key, KeyNodePtrCompare comp)
    {
-      node_ptr end = detail::uncast(header);
-      node_ptr y = lower_bound(header, key, comp);
+      const node_ptr end = detail::uncast(header);
+      const node_ptr y = lower_bound(header, key, comp);
       return (y == end || comp(key, y)) ? end : y;
    }
 
@@ -1081,7 +1081,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
       )
    {
       std::size_t depth = 0;
-      node_ptr h(detail::uncast(header));
+      const node_ptr h(detail::uncast(header));
       node_ptr y(h);
       node_ptr x(NodeTraits::get_parent(y));
       node_ptr prev = node_ptr();
@@ -1380,7 +1380,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
       }
 
       node_ptr leftmost, rightmost;
-      node_ptr new_root = clone_subtree
+      const node_ptr new_root = clone_subtree
          (source_header, target_header, cloner, disposer, leftmost, rightmost);
 
       //Now update header node
@@ -1463,7 +1463,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    //! <b>Complexity</b>: Linear.
    static void rebalance(node_ptr header) BOOST_NOEXCEPT
    {
-      node_ptr root = NodeTraits::get_parent(header);
+      const node_ptr root = NodeTraits::get_parent(header);
       if(root){
          rebalance_subtree(root);
       }
@@ -1489,19 +1489,19 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
       //root as the right child of its parent. Before doing this backup
       //information to restore the original relationship after
       //the algorithm is applied.
-      node_ptr super_root = NodeTraits::get_parent(old_root);
+      const node_ptr super_root = NodeTraits::get_parent(old_root);
       BOOST_INTRUSIVE_INVARIANT_ASSERT(super_root);
 
       //Get root info
-      node_ptr super_root_right_backup = NodeTraits::get_right(super_root);
-      bool super_root_is_header = NodeTraits::get_parent(super_root) == old_root;
-      bool old_root_is_right  = is_right_child(old_root);
+      const node_ptr super_root_right_backup = NodeTraits::get_right(super_root);
+      const bool super_root_is_header = NodeTraits::get_parent(super_root) == old_root;
+      const bool old_root_is_right  = is_right_child(old_root);
       NodeTraits::set_right(super_root, old_root);
 
       std::size_t size;
       subtree_to_vine(super_root, size);
       vine_to_subtree(super_root, size);
-      node_ptr new_root = NodeTraits::get_right(super_root);
+      const node_ptr new_root = NodeTraits::get_right(super_root);
 
       //Recover root
       if(super_root_is_header){
@@ -1529,7 +1529,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    template<class Checker>
    static void check(BOOST_INTRUSIVE_CPARAM(const_node_ptr) header, Checker checker, typename Checker::return_type& checker_return)
    {
-      const_node_ptr root_node_ptr = NodeTraits::get_parent(header);
+      const const_node_ptr root_node_ptr = NodeTraits::get_parent(header);
       if (!root_node_ptr){
          // check left&right header pointers
          BOOST_INTRUSIVE_INVARIANT_ASSERT(NodeTraits::get_left(header) == header);
@@ -1681,7 +1681,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
 
          while(1){
             ++count;
-            node_ptr n_right(NodeTraits::get_right(n));
+            const node_ptr n_right(NodeTraits::get_right(n));
             if(n_right){
                n = n_right;
                m = NodeTraits::get_left(n);
@@ -1735,7 +1735,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
       //If "pos" has a left child (for the header, the leftmost node), the new node
       //is linked as the right child of the previous node of "pos".
       const node_ptr pos_left(NodeTraits::get_left(pos));
-      bool link_left = unique(header) || !pos_left;
+      const bool link_left = unique(header) || !pos_left;
       commit_data.link_left = link_left;
       if(link_left){
          commit_data.node = pos;
@@ -1756,7 +1756,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
          #endif
       ) BOOST_NOEXCEPT
    {
-      node_ptr prev(NodeTraits::get_right(header));
+      const node_ptr prev(NodeTraits::get_right(header));
       if(pdepth){
          *pdepth = prev == header ? 0 : depth(prev) + 1;
       }
@@ -1771,7 +1771,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
          #endif
       ) BOOST_NOEXCEPT
    {
-      node_ptr pos(NodeTraits::get_left(header));
+      const node_ptr pos(NodeTraits::get_left(header));
       if(pdepth){
          *pdepth = pos == header ? 0 : depth(pos) + 1;
       }
@@ -1792,7 +1792,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
          node_ptr prev(hint);
          if(hint == NodeTraits::get_left(header) ||
             !comp(new_node, (prev = hint == header ? NodeTraits::get_right(header) : base_type::prev_node(hint)))){
-            bool link_left = unique(header) || !NodeTraits::get_left(hint);
+            const bool link_left = unique(header) || !NodeTraits::get_left(hint);
             commit_data.link_left = link_left;
             commit_data.node = link_left ? hint : prev;
             if(pdepth){
@@ -1857,7 +1857,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    {
       //Check if commit_data has not been initialized by a insert_unique_check call.
       BOOST_INTRUSIVE_INVARIANT_ASSERT(commit_data.node != node_ptr());
-      node_ptr parent_node(commit_data.node);
+      const node_ptr parent_node(commit_data.node);
       if(parent_node == header){
          NodeTraits::set_parent(header, new_node);
          NodeTraits::set_right(header, new_node);
@@ -1892,7 +1892,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    // rotate p to left (no header and p's parent fixup)
    static void rotate_left_no_parent_fix(BOOST_INTRUSIVE_CPARAM(node_ptr) p, BOOST_INTRUSIVE_CPARAM(node_ptr) p_right) BOOST_NOEXCEPT
    {
-      node_ptr p_right_left(NodeTraits::get_left(p_right));
+      const node_ptr p_right_left(NodeTraits::get_left(p_right));
       NodeTraits::set_right(p, p_right_left);
       if(p_right_left){
          NodeTraits::set_parent(p_right_left, p);
@@ -1913,7 +1913,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    // rotate p to right (no header and p's parent fixup)
    static void rotate_right_no_parent_fix(BOOST_INTRUSIVE_CPARAM(node_ptr) p, BOOST_INTRUSIVE_CPARAM(node_ptr) p_left) BOOST_NOEXCEPT
    {
-      node_ptr p_left_right(NodeTraits::get_right(p_left));
+      const node_ptr p_left_right(NodeTraits::get_right(p_left));
       NodeTraits::set_left(p, p_left_right);
       if(p_left_right){
          NodeTraits::set_parent(p_left_right, p);
@@ -1944,7 +1944,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
       std::size_t len = 0;
       node_ptr remainder = NodeTraits::get_right(vine_tail);
       while(remainder){
-         node_ptr tempptr = NodeTraits::get_left(remainder);
+         const node_ptr tempptr = NodeTraits::get_left(remainder);
          if(!tempptr){   //move vine-tail down one
             vine_tail = remainder;
             remainder = NodeTraits::get_right(remainder);
@@ -1963,12 +1963,12 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    static void compress_subtree(node_ptr scanner, std::size_t count) BOOST_NOEXCEPT
    {
       while(count--){   //compress "count" spine nodes in the tree with pseudo-root scanner
-         node_ptr child = NodeTraits::get_right(scanner);
-         node_ptr child_right = NodeTraits::get_right(child);
+         const node_ptr child = NodeTraits::get_right(scanner);
+         const node_ptr child_right = NodeTraits::get_right(child);
          NodeTraits::set_right(scanner, child_right);
          //Avoid setting the parent of child_right
          scanner = child_right;
-         node_ptr scanner_left = NodeTraits::get_left(scanner);
+         const node_ptr scanner_left = NodeTraits::get_left(scanner);
          NodeTraits::set_right(child, scanner_left);
          if(scanner_left)
             NodeTraits::set_parent(scanner_left, child);
@@ -1980,7 +1980,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    static void vine_to_subtree(node_ptr super_root, std::size_t count) BOOST_NOEXCEPT
    {
       const std::size_t one_szt = 1u;
-      std::size_t leaf_nodes = count + one_szt - std::size_t(one_szt << detail::floor_log2(count + one_szt));
+      const std::size_t leaf_nodes = count + one_szt - std::size_t(one_szt << detail::floor_log2(count + one_szt));
       compress_subtree(super_root, leaf_nodes);  //create deepest leaves
       std::size_t vine_nodes = count - leaf_nodes;
       while(vine_nodes > 1){
@@ -2005,7 +2005,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
       )
    {
       node_ptr target_sub_root = node_ptr();
-      node_ptr source_root = NodeTraits::get_parent(source_parent);
+      const node_ptr source_root = NodeTraits::get_parent(source_parent);
       if(!source_root){
          //Empty source: no root, leftmost and rightmost are the header
          leftmost_out = rightmost_out = target_parent;
@@ -2030,7 +2030,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
             if( NodeTraits::get_left(current) &&
                !NodeTraits::get_left(insertion_point)) {
                current = NodeTraits::get_left(current);
-               node_ptr temp = insertion_point;
+               const node_ptr temp = insertion_point;
                //Clone and mark as leaf
                insertion_point = cloner(current);
                NodeTraits::set_left  (insertion_point, node_ptr());
@@ -2046,7 +2046,7 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
             else if( NodeTraits::get_right(current) &&
                      !NodeTraits::get_right(insertion_point)){
                current = NodeTraits::get_right(current);
-               node_ptr temp = insertion_point;
+               const node_ptr temp = insertion_point;
                //Clone and mark as leaf
                insertion_point = cloner(current);
                NodeTraits::set_left  (insertion_point, node_ptr());
@@ -2162,8 +2162,8 @@ class bstree_algorithms : public bstree_algorithms_base<NodeTraits>
    template<class Checker>
    static void check_subtree(BOOST_INTRUSIVE_CPARAM(const_node_ptr) n, Checker checker, typename Checker::return_type& check_return)
    {
-      const_node_ptr left = NodeTraits::get_left(n);
-      const_node_ptr right = NodeTraits::get_right(n);
+      const const_node_ptr left = NodeTraits::get_left(n);
+      const const_node_ptr right = NodeTraits::get_right(n);
       typename Checker::return_type check_return_left;
       typename Checker::return_type check_return_right;
       if (left)

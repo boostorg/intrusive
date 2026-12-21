@@ -48,14 +48,14 @@ struct avltree_node_cloner
 
    node_ptr operator()(node_ptr p)
    {
-      node_ptr n = base_t::get()(p);
+      const node_ptr n = base_t::get()(p);
       NodeTraits::set_balance(n, NodeTraits::get_balance(p));
       return n;
    }
 
    node_ptr operator()(node_ptr p) const
    {
-      node_ptr n = base_t::get()(p);
+      const node_ptr n = base_t::get()(p);
       NodeTraits::set_balance(n, NodeTraits::get_balance(p));
       return n;
    }
@@ -192,7 +192,7 @@ class avltree_algorithms
       if(node1 == node2)
          return;
 
-      node_ptr header1(bstree_algo::get_header(node1)), header2(bstree_algo::get_header(node2));
+      const node_ptr header1(bstree_algo::get_header(node1)), header2(bstree_algo::get_header(node2));
       swap_nodes(node1, header1, node2, header2);
    }
 
@@ -203,7 +203,7 @@ class avltree_algorithms
 
       bstree_algo::swap_nodes(node1, header1, node2, header2);
       //Swap balance
-      balance c = NodeTraits::get_balance(node1);
+      const balance c = NodeTraits::get_balance(node1);
       NodeTraits::set_balance(node1, NodeTraits::get_balance(node2));
       NodeTraits::set_balance(node2, c);
    }
@@ -306,7 +306,7 @@ class avltree_algorithms
    static void clone
       (const_node_ptr source_header, node_ptr target_header, Cloner cloner, Disposer disposer)
    {
-      avltree_node_cloner<NodeTraits, Cloner> new_cloner(cloner);
+      const avltree_node_cloner<NodeTraits, Cloner> new_cloner(cloner);
       bstree_algo::clone(source_header, target_header, new_cloner, disposer);
    }
 

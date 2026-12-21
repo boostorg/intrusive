@@ -203,7 +203,7 @@ class bstree_node_base
    //Obtains the base from the header holder of the end node
    static bstree_node_base &priv_base_from_end_node(node_ptr p) BOOST_NOEXCEPT
    {
-      header_holder_type* h = header_holder_type::get_holder(p);
+      header_holder_type* const h = header_holder_type::get_holder(p);
       return static_cast<bstree_node_base&>
          (*boost::intrusive::get_parent_from_member<header_size_t, header_holder_type>(h, &header_size_t::m_header));
    }
@@ -318,7 +318,7 @@ struct bstbase3
    static bstbase3 &get_tree_base_from_end_iterator(const const_iterator &end_iterator) BOOST_NOEXCEPT
    {
       BOOST_INTRUSIVE_STATIC_ASSERT(has_container_from_iterator);
-      holder_t *h = static_cast<holder_t*>(&node_base_t::priv_base_from_end_node(end_iterator.pointed_node()));
+      holder_t *const h = static_cast<holder_t*>(&node_base_t::priv_base_from_end_node(end_iterator.pointed_node()));
       return *get_parent_from_member<bstbase3, holder_t>(h, &bstbase3::holder);
    }
 
@@ -660,7 +660,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    //equal_range
    inline std::pair<iterator,iterator> equal_range(const key_type &key)
    {
-      std::pair<node_ptr, node_ptr> ret =
+      const std::pair<node_ptr, node_ptr> ret =
          node_algorithms::equal_range(this->header_ptr(), key, this->key_node_comp(this->get_comp().key_comp()));
       return std::pair<iterator, iterator>( this->priv_to_it(ret.first)
                                           , this->priv_to_it(ret.second));
@@ -669,7 +669,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    template<class KeyType, class KeyTypeKeyCompare>
    std::pair<iterator,iterator> equal_range(const KeyType &key, KeyTypeKeyCompare comp)
    {
-      std::pair<node_ptr, node_ptr> ret = 
+      const std::pair<node_ptr, node_ptr> ret = 
          node_algorithms::equal_range(this->header_ptr(), key, this->key_node_comp(comp));
       return std::pair<iterator, iterator>( this->priv_to_it(ret.first)
                                           , this->priv_to_it(ret.second));
@@ -678,7 +678,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    inline std::pair<const_iterator, const_iterator>
       equal_range(const key_type &key) const
    {
-      std::pair<node_ptr, node_ptr> ret =
+      const std::pair<node_ptr, node_ptr> ret =
          node_algorithms::equal_range(this->header_ptr(), key, this->key_node_comp(this->get_comp().key_comp()));
       return std::pair<const_iterator, const_iterator>( this->priv_to_cit(ret.first)
                                                       , this->priv_to_cit(ret.second));
@@ -688,7 +688,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    std::pair<const_iterator, const_iterator>
       equal_range(const KeyType &key, KeyTypeKeyCompare comp) const
    {
-      std::pair<node_ptr, node_ptr> ret =
+      const std::pair<node_ptr, node_ptr> ret =
          node_algorithms::equal_range(this->header_ptr(), key, this->key_node_comp(comp));
       return std::pair<const_iterator, const_iterator>( this->priv_to_cit(ret.first)
                                                       , this->priv_to_cit(ret.second));
@@ -697,7 +697,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    //lower_bound_range
    inline std::pair<iterator,iterator> lower_bound_range(const key_type &key)
    {
-      std::pair<node_ptr, node_ptr> ret =
+      const std::pair<node_ptr, node_ptr> ret =
          node_algorithms::lower_bound_range(this->header_ptr(), key, this->key_node_comp(this->get_comp().key_comp()));
       return std::pair<iterator, iterator>( this->priv_to_it(ret.first)
                                           , this->priv_to_it(ret.second));
@@ -706,7 +706,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    template<class KeyType, class KeyTypeKeyCompare>
    std::pair<iterator,iterator> lower_bound_range(const KeyType &key, KeyTypeKeyCompare comp)
    {
-      std::pair<node_ptr, node_ptr> ret =
+      const std::pair<node_ptr, node_ptr> ret =
          node_algorithms::lower_bound_range(this->header_ptr(), key, this->key_node_comp(comp));
       return std::pair<iterator, iterator>( this->priv_to_it(ret.first)
                                           , this->priv_to_it(ret.second));
@@ -715,7 +715,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    inline std::pair<const_iterator, const_iterator>
       lower_bound_range(const key_type &key) const
    {
-      std::pair<node_ptr, node_ptr> ret =
+      const std::pair<node_ptr, node_ptr> ret =
          node_algorithms::lower_bound_range(this->header_ptr(), key, this->key_node_comp(this->get_comp().key_comp()));
       return std::pair<const_iterator, const_iterator>( this->priv_to_cit(ret.first)
                                                       , this->priv_to_cit(ret.second));
@@ -725,7 +725,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    std::pair<const_iterator, const_iterator>
       lower_bound_range(const KeyType &key, KeyTypeKeyCompare comp) const
    {
-      std::pair<node_ptr, node_ptr> ret =
+      const std::pair<node_ptr, node_ptr> ret =
          node_algorithms::lower_bound_range(this->header_ptr(), key, this->key_node_comp(comp));
       return std::pair<const_iterator, const_iterator>( this->priv_to_cit(ret.first)
                                                       , this->priv_to_cit(ret.second));
@@ -737,7 +737,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    {
       BOOST_INTRUSIVE_INVARIANT_ASSERT(!this->key_comp()(upper_key, lower_key));
       BOOST_INTRUSIVE_INVARIANT_ASSERT(right_closed || left_closed || this->key_comp()(lower_key, upper_key));
-      std::pair<node_ptr, node_ptr> ret =
+      const std::pair<node_ptr, node_ptr> ret =
          node_algorithms::bounded_range
             (this->header_ptr(), lower_key, upper_key, this->key_node_comp(this->get_comp().key_comp()), left_closed, right_closed);
       return std::pair<iterator, iterator>( this->priv_to_it(ret.first)
@@ -748,7 +748,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    std::pair<iterator,iterator> bounded_range
       (const KeyType &lower_key, const KeyType &upper_key, KeyTypeKeyCompare comp, bool left_closed, bool right_closed)
    {
-      std::pair<node_ptr, node_ptr> ret =
+      const std::pair<node_ptr, node_ptr> ret =
          node_algorithms::bounded_range
             (this->header_ptr(), lower_key, upper_key, this->key_node_comp(comp), left_closed, right_closed);
       return std::pair<iterator, iterator>( this->priv_to_it(ret.first)
@@ -760,7 +760,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    {
       BOOST_INTRUSIVE_INVARIANT_ASSERT(!this->key_comp()(upper_key, lower_key));
       BOOST_INTRUSIVE_INVARIANT_ASSERT(right_closed || left_closed || this->key_comp()(lower_key, upper_key));
-      std::pair<node_ptr, node_ptr> ret =
+      const std::pair<node_ptr, node_ptr> ret =
          node_algorithms::bounded_range
             (this->header_ptr(), lower_key, upper_key, this->key_node_comp(this->get_comp().key_comp()), left_closed, right_closed);
       return std::pair<const_iterator, const_iterator>( this->priv_to_cit(ret.first)
@@ -771,7 +771,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    std::pair<const_iterator,const_iterator> bounded_range
       (const KeyType &lower_key, const KeyType &upper_key, KeyTypeKeyCompare comp, bool left_closed, bool right_closed) const
    {
-      std::pair<node_ptr, node_ptr> ret =
+      const std::pair<node_ptr, node_ptr> ret =
          node_algorithms::bounded_range
             (this->header_ptr(), lower_key, upper_key, this->key_node_comp(comp), left_closed, right_closed);
       return std::pair<const_iterator, const_iterator>( this->priv_to_cit(ret.first)
@@ -782,7 +782,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    inline std::pair<iterator, bool> insert_unique_check
       (const key_type &key, insert_commit_data &commit_data)
    {
-      std::pair<node_ptr, bool> ret =
+      const std::pair<node_ptr, bool> ret =
          (node_algorithms::insert_unique_check
             (this->header_ptr(), key, this->key_node_comp(this->get_comp().key_comp()), commit_data));
       return std::pair<iterator, bool>(this->priv_to_it(ret.first), ret.second);
@@ -791,7 +791,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    inline std::pair<iterator, bool> insert_unique_check
       (const_iterator hint, const key_type &key, insert_commit_data &commit_data)
    {
-      std::pair<node_ptr, bool> ret =
+      const std::pair<node_ptr, bool> ret =
          (node_algorithms::insert_unique_check
             (this->header_ptr(), hint.pointed_node(), key, this->key_node_comp(this->get_comp().key_comp()), commit_data));
       return std::pair<iterator, bool>(this->priv_to_it(ret.first), ret.second);
@@ -805,7 +805,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
       insert_unique_check
       (const KeyType &key, KeyTypeKeyCompare comp, insert_commit_data &commit_data)
    {
-      std::pair<node_ptr, bool> ret =
+      const std::pair<node_ptr, bool> ret =
          (node_algorithms::insert_unique_check
             (this->header_ptr(), key, this->key_node_comp(comp), commit_data));
       return std::pair<iterator, bool>(this->priv_to_it(ret.first), ret.second);
@@ -815,7 +815,7 @@ struct BOOST_INTRUSIVE_EMPTY_BASES bstbase2
    std::pair<iterator, bool> insert_unique_check
       (const_iterator hint, const KeyType &key, KeyTypeKeyCompare comp, insert_commit_data &commit_data)
    {
-      std::pair<node_ptr, bool> ret =
+      const std::pair<node_ptr, bool> ret =
          (node_algorithms::insert_unique_check
             (this->header_ptr(), hint.pointed_node(), key, this->key_node_comp(comp), commit_data));
       return std::pair<iterator, bool>(this->priv_to_it(ret.first), ret.second);
@@ -1395,9 +1395,9 @@ class bstree_impl
    //!   No copy-constructors are called.
    iterator insert_equal(reference value)
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
-      iterator ret = this->priv_to_it(node_algorithms::insert_equal_upper_bound
+      const iterator ret = this->priv_to_it(node_algorithms::insert_equal_upper_bound
          (this->header_ptr(), to_insert, this->key_node_comp(this->get_comp().key_comp())));
       this->sz_traits().increment();
       return ret;
@@ -1419,9 +1419,9 @@ class bstree_impl
    //!   No copy-constructors are called.
    iterator insert_equal(const_iterator hint, reference value)
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
-      iterator ret = this->priv_to_it(node_algorithms::insert_equal
+      const iterator ret = this->priv_to_it(node_algorithms::insert_equal
          (this->header_ptr(), hint.pointed_node(), to_insert, this->key_node_comp(this->get_comp().key_comp())));
       this->sz_traits().increment();
       return ret;
@@ -1445,7 +1445,7 @@ class bstree_impl
    template<class Iterator>
    void insert_equal(Iterator b, Iterator e)
    {
-      iterator iend(this->end());
+      const iterator iend(this->end());
       for (; b != e; ++b)
          this->insert_equal(iend, *b);
    }
@@ -1465,7 +1465,7 @@ class bstree_impl
    std::pair<iterator, bool> insert_unique(reference value)
    {
       insert_commit_data commit_data;
-      std::pair<node_ptr, bool> ret =
+      const std::pair<node_ptr, bool> ret =
          (node_algorithms::insert_unique_check
             (this->header_ptr(), key_of_value()(value), this->key_node_comp(this->get_comp().key_comp()), commit_data));
       return std::pair<iterator, bool>
@@ -1491,7 +1491,7 @@ class bstree_impl
    iterator insert_unique(const_iterator hint, reference value)
    {
       insert_commit_data commit_data;
-      std::pair<node_ptr, bool> ret =
+      const std::pair<node_ptr, bool> ret =
          (node_algorithms::insert_unique_check
             (this->header_ptr(), hint.pointed_node(), key_of_value()(value), this->key_node_comp(this->get_comp().key_comp()), commit_data));
       return ret.second ? this->insert_unique_commit(value, commit_data)
@@ -1515,7 +1515,7 @@ class bstree_impl
    void insert_unique(Iterator b, Iterator e)
    {
       if(this->empty()){
-         iterator iend(this->end());
+         const iterator iend(this->end());
          for (; b != e; ++b)
             this->insert_unique(iend, *b);
       }
@@ -1651,7 +1651,7 @@ class bstree_impl
    //!   Does not affect the validity of iterators and references.
    iterator insert_unique_commit(reference value, const insert_commit_data &commit_data) BOOST_NOEXCEPT
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
 
       #if !defined(BOOST_ASSERT_IS_VOID)
@@ -1694,7 +1694,7 @@ class bstree_impl
    //! Does not affect the validity of iterators and references.
    iterator insert_before(const_iterator pos, reference value) BOOST_NOEXCEPT
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
       this->sz_traits().increment();
       return this->priv_to_it(node_algorithms::insert_before
@@ -1719,7 +1719,7 @@ class bstree_impl
    //!   Does not affect the validity of iterators and references.
    void push_back(reference value) BOOST_NOEXCEPT
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
       this->sz_traits().increment();
       node_algorithms::push_back(this->header_ptr(), to_insert);
@@ -1743,7 +1743,7 @@ class bstree_impl
    //!   Does not affect the validity of iterators and references.
    void push_front(reference value) BOOST_NOEXCEPT
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
       this->sz_traits().increment();
       node_algorithms::push_front(this->header_ptr(), to_insert);
@@ -1789,7 +1789,7 @@ class bstree_impl
    //!    to the erased elements. No destructors are called.
    size_type erase(const key_type &key)
    {
-      std::pair<iterator,iterator> p = this->equal_range(key);
+      const std::pair<iterator,iterator> p = this->equal_range(key);
       size_type n;
       this->private_erase(p.first, p.second, n);
       return n;
@@ -1815,7 +1815,7 @@ class bstree_impl
       , typename detail::disable_if_convertible<KeyTypeKeyCompare BOOST_INTRUSIVE_I const_iterator BOOST_INTRUSIVE_I size_type>::type)
       erase(const KeyType& key, KeyTypeKeyCompare comp)
    {
-      std::pair<iterator,iterator> p = this->equal_range(key, comp);
+      const std::pair<iterator,iterator> p = this->equal_range(key, comp);
       size_type n;
       this->private_erase(p.first, p.second, n);
       return n;
@@ -1836,8 +1836,8 @@ class bstree_impl
    template<class Disposer>
    iterator erase_and_dispose(const_iterator i, Disposer disposer) BOOST_NOEXCEPT
    {
-      node_ptr to_erase(i.pointed_node());
-      iterator ret(this->erase(i));
+      const node_ptr to_erase(i.pointed_node());
+      const iterator ret(this->erase(i));
       disposer(this->get_value_traits().to_value_ptr(to_erase));
       return ret;
    }
@@ -1859,7 +1859,7 @@ class bstree_impl
    template<class Disposer>
    size_type erase_and_dispose(const key_type &key, Disposer disposer)
    {
-      std::pair<iterator,iterator> p = this->equal_range(key);
+      const std::pair<iterator,iterator> p = this->equal_range(key);
       size_type n;
       this->private_erase(p.first, p.second, n, disposer);
       return n;
@@ -1905,7 +1905,7 @@ class bstree_impl
       , typename detail::disable_if_convertible<KeyTypeKeyCompare BOOST_INTRUSIVE_I const_iterator BOOST_INTRUSIVE_I size_type>::type)
       erase_and_dispose(const KeyType& key, KeyTypeKeyCompare comp, Disposer disposer)
    {
-      std::pair<iterator,iterator> p = this->equal_range(key, comp);
+      const std::pair<iterator,iterator> p = this->equal_range(key, comp);
       size_type n;
       this->private_erase(p.first, p.second, n, disposer);
       return n;
@@ -2245,7 +2245,7 @@ class bstree_impl
    //!   Pointers and references to the elements are not invalidated.
    pointer unlink_leftmost_without_rebalance() BOOST_NOEXCEPT
    {
-      node_ptr to_be_disposed(node_algorithms::unlink_leftmost_without_rebalance
+      const node_ptr to_be_disposed(node_algorithms::unlink_leftmost_without_rebalance
                            (this->header_ptr()));
       if(!to_be_disposed)
          return pointer();
@@ -2317,7 +2317,7 @@ class bstree_impl
    static void remove_node(reference value) BOOST_NOEXCEPT
    {
       BOOST_INTRUSIVE_STATIC_ASSERT((!constant_time_size));
-      node_ptr to_remove(value_traits::to_node_ptr(value));
+      const node_ptr to_remove(value_traits::to_node_ptr(value));
       node_algorithms::unlink(to_remove);
       BOOST_IF_CONSTEXPR(safemode_or_autounlink)
          node_algorithms::init(to_remove);
@@ -2398,7 +2398,7 @@ class bstree_impl
    void check(ExtraChecker extra_checker) const
    {
       typedef detail::key_nodeptr_comp<const key_compare, value_traits, key_of_value> nodeptr_comp_t;
-      nodeptr_comp_t nodeptr_comp(this->get_comp().key_comp(), &this->get_value_traits());
+      const nodeptr_comp_t nodeptr_comp(this->get_comp().key_comp(), &this->get_value_traits());
       typedef typename get_node_checker<AlgoType, ValueTraits, nodeptr_comp_t, ExtraChecker>::type node_checker_t;
       typename node_checker_t::return_type checker_return;
       node_algorithms::check(this->header_ptr(), node_checker_t(nodeptr_comp, extra_checker), checker_return);
@@ -2520,7 +2520,8 @@ class bstree_impl
       //pos: lower bound of the last searched node, or the last transferred node.
       //All nodes before pos are less than the next source node.
       node_ptr pos(node_algorithms::begin_node(header));
-      typename Src::iterator it(src.begin()), itend(src.end());
+      typename Src::iterator it(src.begin());
+      const typename Src::iterator itend(src.end());
       while(it != itend){
          node_ptr const p(it.pointed_node());
          pos = node_algorithms::lower_bound_from(header, pos, p, comp);
@@ -2539,7 +2540,8 @@ class bstree_impl
    template<class Dst, class Src>
    static void priv_merge_unique_distinct(Dst &dst, Src &src, detail::false_)
    {
-      typename Src::iterator it(src.begin()), itend(src.end());
+      typename Src::iterator it(src.begin());
+      const typename Src::iterator itend(src.end());
       while(it != itend)
          it = Dst::priv_merge_transfer_unique(dst, src, it);
    }
@@ -2554,7 +2556,8 @@ class bstree_impl
       typename data_type::template key_node_comp_ret<key_compare>::type comp(d.key_node_comp(d.get_comp().key_comp()));
       //pos: upper bound of the last transferred node
       node_ptr pos(node_algorithms::begin_node(header));
-      typename Src::iterator it(src.begin()), itend(src.end());
+      typename Src::iterator it(src.begin());
+      const typename Src::iterator itend(src.end());
       while(it != itend){
          pos = node_algorithms::upper_bound_from(header, pos, it.pointed_node(), comp);
          it = Dst::priv_merge_transfer(dst, src, it, pos);
@@ -2565,7 +2568,8 @@ class bstree_impl
    template<class Dst, class Src>
    static void priv_merge_equal_distinct(Dst &dst, Src &src, detail::false_)
    {
-      typename Src::iterator it(src.begin()), itend(src.end());
+      typename Src::iterator it(src.begin());
+      const typename Src::iterator itend(src.end());
       while(it != itend){
          //const version: splay trees do not splay, as insert_before splays the inserted node
          const_iterator const pos(static_cast<const Dst&>(dst).upper_bound(key_of_value()(*it)));

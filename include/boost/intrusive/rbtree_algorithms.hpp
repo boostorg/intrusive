@@ -56,7 +56,7 @@ struct rbtree_node_cloner
 
    node_ptr operator()(node_ptr p)
    {
-      node_ptr n = base_t::get()(p);
+      const node_ptr n = base_t::get()(p);
       NodeTraits::set_color(n, NodeTraits::get_color(p));
       return n;
    }
@@ -216,7 +216,7 @@ class rbtree_algorithms
       if(node1 == node2)
          return;
 
-      node_ptr header1(bstree_algo::get_header(node1)), header2(bstree_algo::get_header(node2));
+      const node_ptr header1(bstree_algo::get_header(node1)), header2(bstree_algo::get_header(node2));
       swap_nodes(node1, header1, node2, header2);
    }
 
@@ -227,7 +227,7 @@ class rbtree_algorithms
 
       bstree_algo::swap_nodes(node1, header1, node2, header2);
       //Swap color
-      color c = NodeTraits::get_color(node1);
+      const color c = NodeTraits::get_color(node1);
       NodeTraits::set_color(node1, NodeTraits::get_color(node2));
       NodeTraits::set_color(node2, c);
    }
@@ -321,7 +321,7 @@ class rbtree_algorithms
    static void clone
       (const_node_ptr source_header, node_ptr target_header, Cloner cloner, Disposer disposer)
    {
-      rbtree_node_cloner<NodeTraits, Cloner> new_cloner(cloner);
+      const rbtree_node_cloner<NodeTraits, Cloner> new_cloner(cloner);
       bstree_algo::clone(source_header, target_header, new_cloner, disposer);
    }
 

@@ -95,7 +95,7 @@ class tree_iterator
 
    tree_iterator operator++(int) BOOST_NOEXCEPT
    {
-      tree_iterator result (*this);
+      const tree_iterator result (*this);
       members_.nodeptr_ = node_algorithms::next_node(members_.nodeptr_);
       return result;
    }
@@ -108,7 +108,7 @@ class tree_iterator
 
    tree_iterator operator--(int) BOOST_NOEXCEPT
    {
-      tree_iterator result (*this);
+      const tree_iterator result (*this);
       members_.nodeptr_ = node_algorithms::prev_node(members_.nodeptr_);
       return result;
    }
