@@ -65,7 +65,7 @@ struct node_cloner
    inline node_ptr operator()(node_ptr p)
    {
       reference_type v = *traits_->to_value_ptr(p);
-      node_ptr n = traits_->to_node_ptr(*base_t::get()(v));
+      const node_ptr n = traits_->to_node_ptr(*base_t::get()(v));
       //Cloned node must be in default mode if the linking mode requires it
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(n));
       return n;

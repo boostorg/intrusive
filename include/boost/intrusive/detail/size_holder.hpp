@@ -52,7 +52,7 @@ struct size_holder
    {  size_ -= n; }
 
    BOOST_INTRUSIVE_FORCEINLINE void swap(size_holder &other) BOOST_NOEXCEPT
-   {  SizeType tmp(size_); size_ = other.size_; other.size_ = tmp; }
+   {  const SizeType tmp(size_); size_ = other.size_; other.size_ = tmp; }
 
    SizeType size_;
 };

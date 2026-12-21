@@ -95,7 +95,7 @@ class transform_iterator
 
    inline transform_iterator operator++(int)
    {
-      transform_iterator result (*this);
+      const transform_iterator result (*this);
       increment();
       return result;
    }

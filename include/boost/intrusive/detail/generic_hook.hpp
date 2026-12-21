@@ -225,7 +225,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES generic_hook
    inline void unlink() BOOST_NOEXCEPT
    {
       BOOST_INTRUSIVE_STATIC_ASSERT(( (int)hooktags::link_mode == (int)auto_unlink ));
-      node_ptr n(this->this_ptr());
+      const node_ptr n(this->this_ptr());
       if(!node_algorithms::inited(n)){
          node_algorithms::unlink(n);
          node_algorithms::init(n);
