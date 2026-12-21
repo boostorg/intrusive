@@ -523,9 +523,9 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //!   No copy-constructors are called.
    iterator insert_equal(reference value)
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
-      iterator ret
+      const iterator ret
          ( node_algorithms::insert_equal_upper_bound
             ( this->tree_type::header_ptr()
             , to_insert
@@ -552,9 +552,9 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //!   No copy-constructors are called.
    iterator insert_equal(const_iterator hint, reference value)
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
-      iterator ret
+      const iterator ret
          (node_algorithms::insert_equal
             ( this->tree_type::header_ptr()
             , hint.pointed_node()
@@ -585,7 +585,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    template<class Iterator>
    void insert_equal(Iterator b, Iterator e)
    {
-      iterator iend(this->end());
+      const iterator iend(this->end());
       for (; b != e; ++b)
          this->insert_equal(iend, *b);
    }
@@ -606,7 +606,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    std::pair<iterator, bool> insert_unique(reference value)
    {
       insert_commit_data commit_data;
-      std::pair<iterator, bool> ret = this->insert_unique_check(key_of_value()(value), priority_of_value()(value), commit_data);
+      const std::pair<iterator, bool> ret = this->insert_unique_check(key_of_value()(value), priority_of_value()(value), commit_data);
       if(!ret.second)
          return ret;
       return std::pair<iterator, bool> (this->insert_unique_commit(value, commit_data), true);
@@ -630,7 +630,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    iterator insert_unique(const_iterator hint, reference value)
    {
       insert_commit_data commit_data;
-      std::pair<iterator, bool> ret = this->insert_unique_check(hint, key_of_value()(value), priority_of_value()(value), commit_data);
+      const std::pair<iterator, bool> ret = this->insert_unique_check(hint, key_of_value()(value), priority_of_value()(value), commit_data);
       if(!ret.second)
          return ret.first;
       return this->insert_unique_commit(value, commit_data);
@@ -654,7 +654,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    void insert_unique(Iterator b, Iterator e)
    {
       if(this->empty()){
-         iterator iend(this->end());
+         const iterator iend(this->end());
          for (; b != e; ++b)
             this->insert_unique(iend, *b);
       }
@@ -851,7 +851,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //!   Does not affect the validity of iterators and references.
    iterator insert_unique_commit(reference value, const insert_commit_data &commit_data) BOOST_NOEXCEPT
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
       node_algorithms::insert_unique_commit(this->tree_type::header_ptr(), to_insert, commit_data);
       this->tree_type::sz_traits().increment();
@@ -876,9 +876,9 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //! Does not affect the validity of iterators and references.
    iterator insert_before(const_iterator pos, reference value)
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
-      iterator ret
+      const iterator ret
          ( node_algorithms::insert_before
             ( this->tree_type::header_ptr()
             , pos.pointed_node()
@@ -908,7 +908,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //!   Does not affect the validity of iterators and references.
    void push_back(reference value)
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
       node_algorithms::push_back
          (this->tree_type::header_ptr(), to_insert, this->prio_node_prio_comp(this->priv_pcomp()));
@@ -933,7 +933,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    //!   Does not affect the validity of iterators and references.
    void push_front(reference value)
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
       node_algorithms::push_front
          (this->tree_type::header_ptr(), to_insert, this->prio_node_prio_comp(this->priv_pcomp()));
@@ -952,7 +952,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    {
       const_iterator ret(i);
       ++ret;
-      node_ptr to_erase(i.pointed_node());
+      const node_ptr to_erase(i.pointed_node());
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || !node_algorithms::unique(to_erase));
       node_algorithms::erase
          (this->tree_type::header_ptr(), to_erase, this->prio_node_prio_comp(this->priv_pcomp()));
@@ -1006,7 +1006,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
       , typename detail::disable_if_convertible<KeyTypeKeyCompare BOOST_INTRUSIVE_I const_iterator BOOST_INTRUSIVE_I size_type>::type)
       erase(const KeyType& key, KeyTypeKeyCompare comp)
    {
-      std::pair<iterator,iterator> p = this->equal_range(key, comp);
+      const std::pair<iterator,iterator> p = this->equal_range(key, comp);
       size_type n;
       private_erase(p.first, p.second, n);
       return n;
@@ -1027,8 +1027,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    template<class Disposer>
    iterator erase_and_dispose(const_iterator i, Disposer disposer)
    {
-      node_ptr to_erase(i.pointed_node());
-      iterator ret(this->erase(i));
+      const node_ptr to_erase(i.pointed_node());
+      const iterator ret(this->erase(i));
       disposer(this->get_value_traits().to_value_ptr(to_erase));
       return ret;
    }
@@ -1075,7 +1075,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
    template<class Disposer>
    size_type erase_and_dispose(const key_type &key, Disposer disposer)
    {
-      std::pair<iterator,iterator> p = this->equal_range(key);
+      const std::pair<iterator,iterator> p = this->equal_range(key);
       size_type n;
       private_erase(p.first, p.second, n, disposer);
       return n;
@@ -1102,7 +1102,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES treap_impl
       , typename detail::disable_if_convertible<KeyTypeKeyCompare BOOST_INTRUSIVE_I const_iterator BOOST_INTRUSIVE_I size_type>::type)
       erase_and_dispose(const KeyType& key, KeyTypeKeyCompare comp, Disposer disposer)
    {
-      std::pair<iterator,iterator> p = this->equal_range(key, comp);
+      const std::pair<iterator,iterator> p = this->equal_range(key, comp);
       size_type n;
       private_erase(p.first, p.second, n, disposer);
       return n;

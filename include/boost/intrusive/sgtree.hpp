@@ -64,7 +64,7 @@ namespace detail{
 //! This function does not use float point operations.
 inline std::size_t calculate_h_sqrt2 (std::size_t n) BOOST_NOEXCEPT
 {
-   std::size_t f_log2 = detail::floor_log2(n);
+   const std::size_t f_log2 = detail::floor_log2(n);
    return (2*f_log2) + static_cast<std::size_t>(n >= detail::sqrt2_pow_2xplus1(f_log2));
 }
 
@@ -496,10 +496,10 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
    //! @copydoc ::boost::intrusive::bstree::insert_equal(reference)
    iterator insert_equal(reference value)
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
       std::size_t max_tree_size = (std::size_t)this->max_tree_size_;
-      node_ptr p = node_algorithms::insert_equal_upper_bound
+      const node_ptr p = node_algorithms::insert_equal_upper_bound
          (this->tree_type::header_ptr(), to_insert, this->key_node_comp(this->get_comp().key_comp())
          , (size_type)this->size(), this->get_h_alpha_func(), max_tree_size);
       this->tree_type::sz_traits().increment();
@@ -510,10 +510,10 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
    //! @copydoc ::boost::intrusive::bstree::insert_equal(const_iterator,reference)
    iterator insert_equal(const_iterator hint, reference value)
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
       std::size_t max_tree_size = (std::size_t)this->max_tree_size_;
-      node_ptr p = node_algorithms::insert_equal
+      const node_ptr p = node_algorithms::insert_equal
          ( this->tree_type::header_ptr(), hint.pointed_node(), to_insert, this->key_node_comp(this->get_comp().key_comp())
          , (std::size_t)this->size(), this->get_h_alpha_func(), max_tree_size);
       this->tree_type::sz_traits().increment();
@@ -525,7 +525,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
    template<class Iterator>
    void insert_equal(Iterator b, Iterator e)
    {
-      iterator iend(this->end());
+      const iterator iend(this->end());
       for (; b != e; ++b)
          this->insert_equal(iend, *b);
    }
@@ -534,7 +534,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
    std::pair<iterator, bool> insert_unique(reference value)
    {
       insert_commit_data commit_data;
-      std::pair<iterator, bool> ret = this->insert_unique_check
+      const std::pair<iterator, bool> ret = this->insert_unique_check
          (key_of_value()(value), this->key_comp(), commit_data);
       if(!ret.second)
          return ret;
@@ -545,7 +545,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
    iterator insert_unique(const_iterator hint, reference value)
    {
       insert_commit_data commit_data;
-      std::pair<iterator, bool> ret = this->insert_unique_check
+      const std::pair<iterator, bool> ret = this->insert_unique_check
          (hint, key_of_value()(value), this->key_comp(), commit_data);
       if(!ret.second)
          return ret.first;
@@ -561,7 +561,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
       insert_unique_check
       (const KeyType &key, KeyTypeKeyCompare comp, insert_commit_data &commit_data)
    {
-      std::pair<node_ptr, bool> ret =
+      const std::pair<node_ptr, bool> ret =
          node_algorithms::insert_unique_check
             (this->tree_type::header_ptr(), key, this->key_node_comp(comp), commit_data);
       return std::pair<iterator, bool>(iterator(ret.first, this->priv_value_traits_ptr()), ret.second);
@@ -573,7 +573,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
       (const_iterator hint, const KeyType &key
       ,KeyTypeKeyCompare comp, insert_commit_data &commit_data)
    {
-      std::pair<node_ptr, bool> ret =
+      const std::pair<node_ptr, bool> ret =
          node_algorithms::insert_unique_check
             (this->tree_type::header_ptr(), hint.pointed_node(), key, this->key_node_comp(comp), commit_data);
       return std::pair<iterator, bool>(iterator(ret.first, this->priv_value_traits_ptr()), ret.second);
@@ -595,7 +595,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
    //!   is amortized logarithmic.
    iterator insert_unique_commit(reference value, const insert_commit_data &commit_data) BOOST_NOEXCEPT
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
       std::size_t max_tree_size = (std::size_t)this->max_tree_size_;
       node_algorithms::insert_unique_commit
@@ -611,7 +611,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
    void insert_unique(Iterator b, Iterator e)
    {
       if(this->empty()){
-         iterator iend(this->end());
+         const iterator iend(this->end());
          for (; b != e; ++b)
             this->insert_unique(iend, *b);
       }
@@ -627,10 +627,10 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
    //!   is amortized logarithmic.
    iterator insert_before(const_iterator pos, reference value) BOOST_NOEXCEPT
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
       std::size_t max_tree_size = (std::size_t)this->max_tree_size_;
-      node_ptr p = node_algorithms::insert_before
+      const node_ptr p = node_algorithms::insert_before
          ( this->tree_type::header_ptr(), pos.pointed_node(), to_insert
          , (size_type)this->size(), this->get_h_alpha_func(), max_tree_size);
       this->tree_type::sz_traits().increment();
@@ -644,7 +644,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
    //!   is amortized logarithmic.
    void push_back(reference value) BOOST_NOEXCEPT
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
       std::size_t max_tree_size = (std::size_t)this->max_tree_size_;
       node_algorithms::push_back
@@ -660,7 +660,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
    //!   is amortized logarithmic.
    void push_front(reference value) BOOST_NOEXCEPT
    {
-      node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
+      const node_ptr to_insert(this->get_value_traits().to_node_ptr(value));
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || node_algorithms::unique(to_insert));
       std::size_t max_tree_size = (std::size_t)this->max_tree_size_;
       node_algorithms::push_front
@@ -676,7 +676,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
    {
       const_iterator ret(i);
       ++ret;
-      node_ptr to_erase(i.pointed_node());
+      const node_ptr to_erase(i.pointed_node());
       BOOST_INTRUSIVE_SAFE_HOOK_DEFAULT_ASSERT(!safemode_or_autounlink || !node_algorithms::unique(to_erase));
       std::size_t max_tree_size = this->max_tree_size_;
       node_algorithms::erase
@@ -703,7 +703,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
       , typename detail::disable_if_convertible<KeyTypeKeyCompare BOOST_INTRUSIVE_I const_iterator BOOST_INTRUSIVE_I size_type>::type)
       erase(const KeyType& key, KeyTypeKeyCompare comp)
    {
-      std::pair<iterator,iterator> p = this->equal_range(key, comp);
+      const std::pair<iterator,iterator> p = this->equal_range(key, comp);
       size_type n;
       private_erase(p.first, p.second, n);
       return n;
@@ -713,8 +713,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
    template<class Disposer>
    iterator erase_and_dispose(const_iterator i, Disposer disposer) BOOST_NOEXCEPT
    {
-      node_ptr to_erase(i.pointed_node());
-      iterator ret(this->erase(i));
+      const node_ptr to_erase(i.pointed_node());
+      const iterator ret(this->erase(i));
       disposer(this->get_value_traits().to_value_ptr(to_erase));
       return ret;
    }
@@ -734,7 +734,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
    template<class Disposer>
    size_type erase_and_dispose(const key_type &key, Disposer disposer)
    {
-      std::pair<iterator,iterator> p = this->equal_range(key);
+      const std::pair<iterator,iterator> p = this->equal_range(key);
       size_type n;
       private_erase(p.first, p.second, n, disposer);
       return n;
@@ -746,7 +746,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
       , typename detail::disable_if_convertible<KeyTypeKeyCompare BOOST_INTRUSIVE_I const_iterator BOOST_INTRUSIVE_I size_type>::type)
       erase_and_dispose(const KeyType& key, KeyTypeKeyCompare comp, Disposer disposer)
    {
-      std::pair<iterator,iterator> p = this->equal_range(key, comp);
+      const std::pair<iterator,iterator> p = this->equal_range(key, comp);
       size_type n;
       private_erase(p.first, p.second, n, disposer);
       return n;
@@ -949,7 +949,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES sgtree_impl
       BOOST_INTRUSIVE_STATIC_ASSERT((floating_point));
       BOOST_INTRUSIVE_INVARIANT_ASSERT((new_alpha > 0.5f && new_alpha < 1.0f));
       if(new_alpha > 0.5f && new_alpha < 1.0f){
-         float old_alpha = this->get_alpha_traits().get_alpha();
+         const float old_alpha = this->get_alpha_traits().get_alpha();
          this->get_alpha_traits().set_alpha(new_alpha);
          if(new_alpha < old_alpha){
             this->max_tree_size_ = this->size();

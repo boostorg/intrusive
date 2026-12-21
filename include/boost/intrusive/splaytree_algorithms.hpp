@@ -809,13 +809,13 @@ class splaytree_algorithms
       if(n == header)
          n = NodeTraits::get_right(header);
 
-      node_ptr t(header);
+      const node_ptr t(header);
 
       if( n == t ) return;
 
       for( ;; ){
-         node_ptr p(NodeTraits::get_parent(n));
-         node_ptr g(NodeTraits::get_parent(p));
+         const node_ptr p(NodeTraits::get_parent(n));
+         const node_ptr g(NodeTraits::get_parent(p));
 
          if( p == t )   break;
 
@@ -1040,8 +1040,8 @@ class splaytree_algorithms
       //procedure rotate_left;
       //    t, right(t), left(right(t)) := right(t), left(right(t)), t
       //end rotate_left;
-      node_ptr p = NodeTraits::get_parent(n);
-      node_ptr g = NodeTraits::get_parent(p);
+      const node_ptr p = NodeTraits::get_parent(n);
+      const node_ptr g = NodeTraits::get_parent(p);
       bool const g_is_header = g == header;
 
       if(NodeTraits::get_left(p) == n){

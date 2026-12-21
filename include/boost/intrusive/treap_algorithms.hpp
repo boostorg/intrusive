@@ -517,7 +517,7 @@ class treap_algorithms
       , const PrioType &prio, PrioNodePtrPrioCompare pcomp
       , insert_commit_data &commit_data)
    {
-      std::pair<node_ptr, bool> ret =
+      const std::pair<node_ptr, bool> ret =
          bstree_algo::insert_unique_check(header, key, comp, commit_data);
       if(ret.second)
          rebalance_after_insertion_check(header, commit_data.node, prio, pcomp, commit_data.rotations);
@@ -573,7 +573,7 @@ class treap_algorithms
       , const PrioType &prio, PrioNodePtrPrioCompare pcomp
       , insert_commit_data &commit_data)
    {
-      std::pair<node_ptr, bool> ret =
+      const std::pair<node_ptr, bool> ret =
          bstree_algo::insert_unique_check(header, hint, key, comp, commit_data);
       if(ret.second)
          rebalance_after_insertion_check(header, commit_data.node, prio, pcomp, commit_data.rotations);

@@ -273,7 +273,7 @@ class sgtree_algorithms
       ,KeyNodePtrCompare comp, insert_commit_data &commit_data)
    {
       std::size_t depth;
-      std::pair<node_ptr, bool> ret =
+      const std::pair<node_ptr, bool> ret =
          bstree_algo::insert_unique_check(header, key, comp, commit_data, &depth);
       commit_data.depth = depth;
       return ret;
@@ -286,7 +286,7 @@ class sgtree_algorithms
       ,KeyNodePtrCompare comp, insert_commit_data &commit_data)
    {
       std::size_t depth;
-      std::pair<node_ptr, bool> ret =
+      const std::pair<node_ptr, bool> ret =
          bstree_algo::insert_unique_check
             (header, hint, key, comp, commit_data, &depth);
       commit_data.depth = depth;
