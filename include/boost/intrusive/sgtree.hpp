@@ -155,9 +155,6 @@ struct alpha_holder
    BOOST_INTRUSIVE_FORCEINLINE multiply_by_alpha_t get_multiply_by_alpha_t() const
    {  return multiply_by_alpha_t(alpha_);  }
 
-   BOOST_INTRUSIVE_FORCEINLINE SizeType &get_max_tree_size()
-   {  return max_tree_size_;  }
-
    protected:
    float alpha_;
    float inv_minus_logalpha_;
@@ -190,9 +187,6 @@ struct alpha_holder<false, SizeType>
 
    BOOST_INTRUSIVE_FORCEINLINE multiply_by_alpha_t get_multiply_by_alpha_t() const
    {  return multiply_by_alpha_t();  }
-
-   BOOST_INTRUSIVE_FORCEINLINE SizeType &get_max_tree_size()
-   {  return max_tree_size_;  }
 
    protected:
    SizeType max_tree_size_;

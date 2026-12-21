@@ -55,7 +55,6 @@ struct make_dontcare
 
 struct private_type
 {
-   static private_type p;
    private_type const &operator,(int) const;
 };
 

@@ -239,17 +239,6 @@ inline std::size_t hash_value_dispatch( T const (&x)[ N ] )
    return seed;
 }
 
-template<class T, std::size_t N>
-inline std::size_t hash_value_dispatch( T (&x)[ N ] )
-   BOOST_NOEXCEPT_IF(BOOST_NOEXCEPT_EXPR(internal_hash_functor<T>()(::boost::move_detail::declval<T const&>())))
-{
-   std::size_t seed = 0;
-   for (std::size_t i = 0; i != N; ++i) {
-      hash_combine_size_t(seed, internal_hash_functor<T>()(x[i]));
-   }
-   return seed;
-}
-
 ////////////////////////////////////////////////////////////
 //
 //          Scalar types, calls proper overload

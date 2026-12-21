@@ -52,13 +52,6 @@ struct avltree_node_cloner
       NodeTraits::set_balance(n, NodeTraits::get_balance(p));
       return n;
    }
-
-   node_ptr operator()(node_ptr p) const
-   {
-      const node_ptr n = base_t::get()(p);
-      NodeTraits::set_balance(n, NodeTraits::get_balance(p));
-      return n;
-   }
 };
 
 namespace detail {
