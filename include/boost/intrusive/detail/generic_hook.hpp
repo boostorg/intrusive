@@ -41,7 +41,7 @@ struct link_dispatch
 {};
 
 template<class Hook>
-inline void destructor_impl(Hook &hook, detail::link_dispatch<safe_link>)
+inline void destructor_impl(const Hook &hook, detail::link_dispatch<safe_link>)
 {  //If this assertion raises, you might have destroyed an object
    //while it was still inserted in a container that is alive.
    //If so, remove the object from the container before destroying it.
@@ -53,7 +53,7 @@ BOOST_INTRUSIVE_FORCEINLINE void destructor_impl(Hook &hook, detail::link_dispat
 {  hook.unlink();  }
 
 template<class Hook>
-BOOST_INTRUSIVE_FORCEINLINE void destructor_impl(Hook &, detail::link_dispatch<normal_link>)
+BOOST_INTRUSIVE_FORCEINLINE void destructor_impl(const Hook &, detail::link_dispatch<normal_link>)
 {}
 
 }  //namespace detail {
