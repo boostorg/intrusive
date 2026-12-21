@@ -99,7 +99,7 @@ class slist_iterator
 
    inline slist_iterator operator++(int) BOOST_NOEXCEPT
    {
-      slist_iterator result (*this);
+      const slist_iterator result (*this);
       members_.nodeptr_ = node_traits::get_next(members_.nodeptr_);
       return result;
    }

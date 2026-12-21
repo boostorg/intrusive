@@ -84,14 +84,14 @@ class list_iterator
    public:
    inline list_iterator& operator++() BOOST_NOEXCEPT
    {
-      node_ptr p = node_traits::get_next(members_.nodeptr_);
+      const node_ptr p = node_traits::get_next(members_.nodeptr_);
       members_.nodeptr_ = p;
       return static_cast<list_iterator&> (*this);
    }
 
    inline list_iterator operator++(int) BOOST_NOEXCEPT
    {
-      list_iterator result (*this);
+      const list_iterator result (*this);
       members_.nodeptr_ = node_traits::get_next(members_.nodeptr_);
       return result;
    }
@@ -104,7 +104,7 @@ class list_iterator
 
    inline list_iterator operator--(int) BOOST_NOEXCEPT
    {
-      list_iterator result (*this);
+      const list_iterator result (*this);
       members_.nodeptr_ = node_traits::get_previous(members_.nodeptr_);
       return result;
    }

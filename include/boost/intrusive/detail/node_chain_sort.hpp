@@ -282,7 +282,7 @@ struct node_chain_sort
             for(node_ptr nxt = NodeTraits::get_next(last); nxt != end; nxt = NodeTraits::get_next(last))
                last = nxt;
             NodeTraits::set_next(last, node_ptr());
-            chain rest(cur, last);
+            const chain rest(cur, last);
             all.append(rest);
          }
          out_head = all.head;

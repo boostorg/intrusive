@@ -451,7 +451,7 @@ class circular_slist_algorithms
    {
       //Null shift, nothing to do
       if(!n) return node_ptr();
-      node_ptr first  = node_traits::get_next(p);
+      const node_ptr first  = node_traits::get_next(p);
 
       //count() == 1 or 2, nothing to do
       if(node_traits::get_next(first) == p) return node_ptr();
@@ -497,7 +497,7 @@ class circular_slist_algorithms
    //! <b>Throws</b>: Nothing.
    static void transfer_after(node_ptr p, node_ptr other) BOOST_NOEXCEPT
    {
-      node_ptr other_last((get_previous_node)(other));
+      const node_ptr other_last((get_previous_node)(other));
       base_t::transfer_after(p, other, other_last);
    }
 

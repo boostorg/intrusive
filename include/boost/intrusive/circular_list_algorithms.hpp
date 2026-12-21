@@ -124,7 +124,7 @@ class circular_list_algorithms
    //! <b>Throws</b>: Nothing.
    static bool unique(BOOST_INTRUSIVE_CPARAM(const_node_ptr) this_node) BOOST_NOEXCEPT
    {
-      node_ptr next = NodeTraits::get_next(this_node);
+      const node_ptr next = NodeTraits::get_next(this_node);
       return !next || next == this_node;
    }
 
@@ -158,8 +158,8 @@ class circular_list_algorithms
    //! <b>Throws</b>: Nothing.
    static node_ptr unlink(node_ptr this_node) BOOST_NOEXCEPT
    {
-      node_ptr next(NodeTraits::get_next(this_node));
-      node_ptr prev(NodeTraits::get_previous(this_node));
+      const node_ptr next(NodeTraits::get_next(this_node));
+      const node_ptr prev(NodeTraits::get_previous(this_node));
       NodeTraits::set_next(prev, next);
       NodeTraits::set_previous(next, prev);
       return next;
@@ -175,7 +175,7 @@ class circular_list_algorithms
    static void unlink(node_ptr b, node_ptr e) BOOST_NOEXCEPT
    {
       if (b != e) {
-         node_ptr prevb(NodeTraits::get_previous(b));
+         const node_ptr prevb(NodeTraits::get_previous(b));
          NodeTraits::set_previous(e, prevb);
          NodeTraits::set_next(prevb, e);
       }
@@ -190,7 +190,7 @@ class circular_list_algorithms
    //! <b>Throws</b>: Nothing.
    static void link_before(node_ptr nxt_node, node_ptr this_node) BOOST_NOEXCEPT
    {
-      node_ptr prev(NodeTraits::get_previous(nxt_node));
+      const node_ptr prev(NodeTraits::get_previous(nxt_node));
       NodeTraits::set_previous(this_node, prev);
       NodeTraits::set_next(this_node, nxt_node);
       //nxt_node might be an alias for prev->next_
@@ -209,7 +209,7 @@ class circular_list_algorithms
    //! <b>Throws</b>: Nothing.
    static void link_after(node_ptr prev_node, node_ptr this_node) BOOST_NOEXCEPT
    {
-      node_ptr next(NodeTraits::get_next(prev_node));
+      const node_ptr next(NodeTraits::get_next(prev_node));
       NodeTraits::set_previous(this_node, prev_node);
       NodeTraits::set_next(this_node, next);
       //prev_node might be an alias for next->next_
@@ -233,8 +233,8 @@ class circular_list_algorithms
    {
       if (other_node == this_node)
          return;
-      bool this_inited  = inited(this_node);
-      bool other_inited = inited(other_node);
+      const bool this_inited  = inited(this_node);
+      const bool other_inited = inited(other_node);
       if(this_inited){
          init_header(this_node);
       }
@@ -242,10 +242,10 @@ class circular_list_algorithms
          init_header(other_node);
       }
 
-      node_ptr next_this(NodeTraits::get_next(this_node));
-      node_ptr prev_this(NodeTraits::get_previous(this_node));
-      node_ptr next_other(NodeTraits::get_next(other_node));
-      node_ptr prev_other(NodeTraits::get_previous(other_node));
+      const node_ptr next_this(NodeTraits::get_next(this_node));
+      const node_ptr prev_this(NodeTraits::get_previous(this_node));
+      const node_ptr next_other(NodeTraits::get_next(other_node));
+      const node_ptr prev_other(NodeTraits::get_previous(other_node));
       //these first two swaps must happen before the other two
       swap_prev(next_this, next_other);
       swap_next(prev_this, prev_other);
@@ -273,9 +273,9 @@ class circular_list_algorithms
    static void transfer(node_ptr p, node_ptr b, node_ptr e) BOOST_NOEXCEPT
    {
       if (b != e && p != b && p != e) {
-         node_ptr prev_p(NodeTraits::get_previous(p));
-         node_ptr prev_b(NodeTraits::get_previous(b));
-         node_ptr prev_e(NodeTraits::get_previous(e));
+         const node_ptr prev_p(NodeTraits::get_previous(p));
+         const node_ptr prev_b(NodeTraits::get_previous(b));
+         const node_ptr prev_e(NodeTraits::get_previous(e));
          NodeTraits::set_next(prev_e, p);
          NodeTraits::set_previous(p, prev_e);
          NodeTraits::set_next(prev_b, e);
@@ -297,10 +297,10 @@ class circular_list_algorithms
    //! <b>Throws</b>: Nothing.
    static void transfer(node_ptr p, node_ptr i) BOOST_NOEXCEPT
    {
-      node_ptr n(NodeTraits::get_next(i));
+      const node_ptr n(NodeTraits::get_next(i));
       if(n != p && i != p){
-         node_ptr prev_p(NodeTraits::get_previous(p));
-         node_ptr prev_i(NodeTraits::get_previous(i));
+         const node_ptr prev_p(NodeTraits::get_previous(p));
+         const node_ptr prev_i(NodeTraits::get_previous(i));
          NodeTraits::set_next(prev_p, i);
          NodeTraits::set_previous(i, prev_p);
          NodeTraits::set_next(i, p);
@@ -496,7 +496,7 @@ class circular_list_algorithms
                      node_traits::set_next    (last_to_remove, cur);
                      node_traits::set_previous(cur, last_to_remove);
                      last_to_remove = cur;
-                     node_ptr nxt = node_traits::get_next(cur);
+                     const node_ptr nxt = node_traits::get_next(cur);
                      node_traits::set_next    (bcur, nxt);
                      node_traits::set_previous(nxt, bcur);
                      cur = nxt;
@@ -540,14 +540,14 @@ class circular_list_algorithms
 
    static void swap_prev(node_ptr this_node, node_ptr other_node) BOOST_NOEXCEPT
    {
-      node_ptr temp(NodeTraits::get_previous(this_node));
+      const node_ptr temp(NodeTraits::get_previous(this_node));
       NodeTraits::set_previous(this_node, NodeTraits::get_previous(other_node));
       NodeTraits::set_previous(other_node, temp);
    }
 
    static void swap_next(node_ptr this_node, node_ptr other_node) BOOST_NOEXCEPT
    {
-      node_ptr temp(NodeTraits::get_next(this_node));
+      const node_ptr temp(NodeTraits::get_next(this_node));
       NodeTraits::set_next(this_node, NodeTraits::get_next(other_node));
       NodeTraits::set_next(other_node, temp);
    }

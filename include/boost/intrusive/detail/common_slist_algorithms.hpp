@@ -60,7 +60,7 @@ class common_slist_algorithms
 
    static bool unique(BOOST_INTRUSIVE_CPARAM(const_node_ptr) this_node) BOOST_NOEXCEPT
    {
-      node_ptr next = NodeTraits::get_next(this_node);
+      const node_ptr next = NodeTraits::get_next(this_node);
       return !next || next == this_node;
    }
 
@@ -69,7 +69,7 @@ class common_slist_algorithms
 
    inline static void unlink_after(node_ptr prev_node) BOOST_NOEXCEPT
    {
-      const_node_ptr this_node(NodeTraits::get_next(prev_node));
+      const const_node_ptr this_node(NodeTraits::get_next(prev_node));
       NodeTraits::set_next(prev_node, NodeTraits::get_next(this_node));
    }
 
@@ -84,7 +84,7 @@ class common_slist_algorithms
 
    static void incorporate_after(node_ptr bp, node_ptr b, node_ptr be) BOOST_NOEXCEPT
    {
-      node_ptr p(NodeTraits::get_next(bp));
+      const node_ptr p(NodeTraits::get_next(bp));
       NodeTraits::set_next(bp, b);
       NodeTraits::set_next(be, p);
    }
@@ -92,9 +92,9 @@ class common_slist_algorithms
    static void transfer_after(node_ptr bp, node_ptr bb, node_ptr be) BOOST_NOEXCEPT
    {
       if (bp != bb && bp != be && bb != be) {
-         node_ptr next_b = NodeTraits::get_next(bb);
-         node_ptr next_e = NodeTraits::get_next(be);
-         node_ptr next_p = NodeTraits::get_next(bp);
+         const node_ptr next_b = NodeTraits::get_next(bb);
+         const node_ptr next_e = NodeTraits::get_next(be);
+         const node_ptr next_p = NodeTraits::get_next(bp);
          NodeTraits::set_next(bb, next_e);
          NodeTraits::set_next(be, next_p);
          NodeTraits::set_next(bp, next_b);
@@ -137,7 +137,7 @@ class common_slist_algorithms
                      //Process current node
                      node_traits::set_next(last_to_remove, cur);
                      last_to_remove = cur;
-                     node_ptr nxt = node_traits::get_next(cur);
+                     const node_ptr nxt = node_traits::get_next(cur);
                      node_traits::set_next(bcur, nxt);
                      cur = nxt;
                   }

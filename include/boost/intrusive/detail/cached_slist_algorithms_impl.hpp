@@ -51,7 +51,7 @@ struct slist_header_algorithms<Algo, true>
    //Returns the new last node, or null if there is no movement
    static node_ptr shift_backwards(node_ptr header, std::size_t n) BOOST_NOEXCEPT
    {
-      typename Algo::node_pair ret(Algo::move_first_n_forward(node_traits::get_next(header), n));
+      const typename Algo::node_pair ret(Algo::move_first_n_forward(node_traits::get_next(header), n));
       if(ret.first){
          node_traits::set_next(header, ret.first);
       }
@@ -61,7 +61,7 @@ struct slist_header_algorithms<Algo, true>
    //Returns the new last node, or null if there is no movement
    static node_ptr shift_forward(node_ptr header, std::size_t n) BOOST_NOEXCEPT
    {
-      typename Algo::node_pair ret(Algo::move_first_n_backwards(node_traits::get_next(header), n));
+      const typename Algo::node_pair ret(Algo::move_first_n_backwards(node_traits::get_next(header), n));
       if(ret.first){
          node_traits::set_next(header, ret.first);
       }

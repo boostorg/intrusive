@@ -236,8 +236,8 @@ class linear_slist_algorithms
    //! <b>Throws</b>: Nothing.
    inline static void swap_trailing_nodes(node_ptr this_node, node_ptr other_node) BOOST_NOEXCEPT
    {
-      node_ptr this_nxt    = NodeTraits::get_next(this_node);
-      node_ptr other_nxt   = NodeTraits::get_next(other_node);
+      const node_ptr this_nxt    = NodeTraits::get_next(this_node);
+      const node_ptr other_nxt   = NodeTraits::get_next(other_node);
       NodeTraits::set_next(this_node, other_nxt);
       NodeTraits::set_next(other_node, this_nxt);
    }
@@ -255,7 +255,7 @@ class linear_slist_algorithms
       node_ptr i = NodeTraits::get_next(p);
       node_ptr first(p);
       while(i){
-         node_ptr nxti(NodeTraits::get_next(i));
+         const node_ptr nxti(NodeTraits::get_next(i));
          NodeTraits::set_next(i, first);
          first = i;
          i = nxti;
@@ -382,7 +382,7 @@ class linear_slist_algorithms
       if(!n || !p || !NodeTraits::get_next(p))
          return ret;
 
-      node_ptr first  = p;
+      const node_ptr first  = p;
 
       //Iterate until p is found to know where the current last node is.
       //If the shift count is less than the size of the list, we can also obtain
@@ -412,7 +412,7 @@ class linear_slist_algorithms
       }
 
       //Get the first new node
-      node_ptr new_first(node_traits::get_next(new_last));
+      const node_ptr new_first(node_traits::get_next(new_last));
       //Now put the old beginning after the old end
       NodeTraits::set_next(old_last, p);
       NodeTraits::set_next(new_last, node_ptr());
@@ -434,7 +434,7 @@ class linear_slist_algorithms
          (swap_trailing_nodes)(p, other);
       }
       else {
-         node_ptr other_last((get_previous_node)(other, node_ptr()));
+         const node_ptr other_last((get_previous_node)(other, node_ptr()));
          base_t::transfer_after(p, other, other_last);
       }
    }
