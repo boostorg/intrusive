@@ -130,7 +130,7 @@ class treap_algorithms
       rerotate_on_destroy& operator=(const rerotate_on_destroy&);
 
       public:
-      BOOST_INTRUSIVE_FORCEINLINE rerotate_on_destroy(node_ptr header, node_ptr p, std::size_t &n)
+      BOOST_INTRUSIVE_FORCEINLINE rerotate_on_destroy(node_ptr header, node_ptr p, const std::size_t &n)
          :  header_(header), p_(p), n_(n), remove_it_(true)
       {}
 
@@ -146,7 +146,7 @@ class treap_algorithms
 
       const node_ptr header_;
       const node_ptr p_;
-      std::size_t &n_;
+      const std::size_t &n_;
       bool remove_it_;
    };
 

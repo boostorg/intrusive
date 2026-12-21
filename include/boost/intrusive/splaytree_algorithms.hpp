@@ -113,7 +113,10 @@ struct splaydown_assemble_and_fix_header
    }
 
    public:
-   node_ptr t_, null_node_, l_, r_, leftmost_, rightmost_;
+   node_ptr       t_;
+   const node_ptr null_node_;
+   node_ptr       l_, r_;
+   const node_ptr leftmost_, rightmost_;
 };
 
 }  //namespace detail {

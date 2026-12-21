@@ -114,7 +114,7 @@ struct h_alpha_t
    //precalculate constant data to avoid repeated
    //calls to log and division.
    //This will store 1/(-std::log2(alpha_))
-   float inv_minus_logalpha_;
+   const float inv_minus_logalpha_;
 };
 
 struct alpha_by_max_size_t
@@ -127,7 +127,7 @@ struct alpha_by_max_size_t
    {  return float(max_tree_size)*alpha_;   }
 
    private:
-   float alpha_;
+   const float alpha_;
 };
 
 template<bool Activate, class SizeType>
