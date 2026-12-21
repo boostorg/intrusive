@@ -139,10 +139,10 @@ namespace detail {
       std::size_t n = x;
       std::size_t log2 = 0;
 
-      std::size_t remaining_bits = Bits;
+      const std::size_t remaining_bits = Bits;
       std::size_t shift = floor_log2_get_shift(remaining_bits, bool_<Size_t_Bits_Power_2>());
       while(shift){
-         std::size_t tmp = n >> shift;
+         const std::size_t tmp = n >> shift;
          if (tmp){
             log2 += shift, n = tmp;
          }

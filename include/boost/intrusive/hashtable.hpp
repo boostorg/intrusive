@@ -134,7 +134,7 @@ bool priv_algo_is_permutation(ForwardIterator1 first1, ForwardIterator1 last1, F
       if (scan != (priv_algo_find)(first1, scan, *scan)){
          continue;   //We've seen this one before.
       }
-      distance_type matches = (priv_algo_count)(first2, last2, *scan);
+      const distance_type matches = (priv_algo_count)(first2, last2, *scan);
       if (0 == matches || (priv_algo_count)(scan, last1, *scan) != matches){
          return false;
       }
@@ -355,7 +355,7 @@ struct group_functions
       //First find the last node of p's group.
       //This requires checking the first node of the next group or
       //the bucket node.
-      node_ptr p = dcast_bucket_ptr<node>(sp);
+      const node_ptr p = dcast_bucket_ptr<node>(sp);
       node_ptr prev_node = p;
       node_ptr nxt(node_traits::get_next(p));
       while(!(bucket_beg <= nxt && nxt <= bucket_last) &&
@@ -625,7 +625,7 @@ struct hashtable_index_ops
    static SizeType suggested_upper_bucket_count(SizeType n) BOOST_NOEXCEPT
    {
       BOOST_IF_CONSTEXPR(FastmodBuckets){
-         std::size_t s = prime_fmod_size::upper_size_index(n);
+         const std::size_t s = prime_fmod_size::upper_size_index(n);
          return static_cast<SizeType>(prime_fmod_size::size(s));
       }
       else BOOST_IF_CONSTEXPR(Power2Buckets){
@@ -645,7 +645,7 @@ struct hashtable_index_ops
    static SizeType suggested_lower_bucket_count(SizeType n) BOOST_NOEXCEPT
    {
       BOOST_IF_CONSTEXPR(FastmodBuckets){
-         std::size_t s = prime_fmod_size::lower_size_index(n);
+         const std::size_t s = prime_fmod_size::lower_size_index(n);
          return static_cast<SizeType>(prime_fmod_size::size(s));
       }
       else BOOST_IF_CONSTEXPR(Power2Buckets){
@@ -908,10 +908,10 @@ struct hashtable_node_ops
    {
       slist_node_ptr const ne(priv_bucket_lend(b).pointed_node());
       slist_node_ptr const nbb(priv_bucket_lbbegin(b).pointed_node());
-      node_ptr n(dcast_bucket_ptr<node>(i.pointed_node()));
-      node_ptr pos = node_traits::get_next(group_traits::get_next(n));
+      const node_ptr n(dcast_bucket_ptr<node>(i.pointed_node()));
+      const node_ptr pos = node_traits::get_next(group_traits::get_next(n));
       node_ptr bn;
-      node_ptr nn(node_traits::get_next(n));
+      const node_ptr nn(node_traits::get_next(n));
       
       if(pos != n) {
          //Node is the first of the group
@@ -939,7 +939,7 @@ struct hashtable_node_ops
    template<class NodeDisposer>
    inline static void priv_erase_node(bucket_type &b, siterator i, NodeDisposer node_disposer, detail::false_)   //!optimize multikey
    {
-      slist_node_ptr bi = slist_node_algorithms::get_previous_node(b.get_node_ptr(), i.pointed_node());
+      const slist_node_ptr bi = slist_node_algorithms::get_previous_node(b.get_node_ptr(), i.pointed_node());
       slist_node_algorithms::unlink_after_and_dispose(bi, node_disposer);
    }
 
@@ -948,7 +948,7 @@ struct hashtable_node_ops
       //First find the last node of p's group.
       //This requires checking the first node of the next group or
       //the bucket node.
-      slist_node_ptr end_ptr(sit_end(b).pointed_node());
+      const slist_node_ptr end_ptr(sit_end(b).pointed_node());
       slist_node_ptr last_node_group(b.get_node_ptr());
       slist_node_ptr possible_end(slist_node_traits::get_next(last_node_group));
 
@@ -961,7 +961,7 @@ struct hashtable_node_ops
 
    inline static siterator priv_get_last(bucket_type &b, detail::false_) //NOT optimize multikey
    {
-      slist_node_ptr p = b.get_node_ptr();
+      const slist_node_ptr p = b.get_node_ptr();
       return siterator(slist_node_algorithms::get_previous_node(p, slist_node_algorithms::end_node(p)));
    }
 
@@ -974,7 +974,7 @@ struct hashtable_node_ops
       node_ptr const elem(dcast_bucket_ptr<node>(i.pointed_node()));
       node_ptr const prev_in_group(group_traits::get_next(elem));
       bool const first_in_group = node_traits::get_next(prev_in_group) != elem;
-      slist_node_ptr n = first_in_group
+      const slist_node_ptr n = first_in_group
          ? group_functions_t::get_prev_to_first_in_group(b.get_node_ptr(), elem)
          : group_traits::get_next(elem)
          ;
@@ -1155,7 +1155,7 @@ struct hashtable_node_ops
    static std::size_t priv_bucket_num_from_node(bucket_ptr buckets, std::size_t usable_cnt, slist_node_ptr sp)
    {
       const bucket_type &f = buckets[0];
-      slist_node_ptr bb = group_functions_t::get_bucket_before_begin
+      const slist_node_ptr bb = group_functions_t::get_bucket_before_begin
          ( sit_bbegin(buckets[0]).pointed_node()
          , sit_bbegin(buckets[std::ptrdiff_t(usable_cnt - 1u)]).pointed_node()
          , sp
@@ -2180,7 +2180,7 @@ struct hashdata_internal
       (void)insertion_bucket;
       BOOST_IF_CONSTEXPR(cache_begin){
          BOOST_INTRUSIVE_INVARIANT_ASSERT(insertion_bucket < this->priv_usable_bucket_count());
-         bucket_ptr p = this->priv_bucket_pointer() + std::ptrdiff_t(insertion_bucket);
+         const bucket_ptr p = this->priv_bucket_pointer() + std::ptrdiff_t(insertion_bucket);
          if(p < this->priv_get_cache()){
             this->priv_set_cache(p);
          }
@@ -2255,7 +2255,7 @@ struct hashdata_internal
    iterator iterator_to(reference value, detail::true_) BOOST_NOEXCEPT_IF(store_hash)  //linear_buckets
    {
       const std::size_t h = this->priv_stored_or_compute_hash(value, store_hash_t());
-      siterator sit(this->priv_value_to_node_ptr(value));
+      const siterator sit(this->priv_value_to_node_ptr(value));
       return this->build_iterator(sit, this->priv_hash_to_bucket_ptr(h));
    }
 
@@ -2310,7 +2310,7 @@ struct hashdata_internal
    static local_iterator s_local_iterator_to(reference value) BOOST_NOEXCEPT
    {
       BOOST_INTRUSIVE_STATIC_ASSERT((!stateful_value_traits));
-      siterator sit(value_traits::to_node_ptr(value));
+      const siterator sit(value_traits::to_node_ptr(value));
       return local_iterator(sit, const_value_traits_ptr());
    }
 
@@ -2326,13 +2326,13 @@ struct hashdata_internal
 
    local_iterator local_iterator_to(reference value) BOOST_NOEXCEPT
    {
-      siterator sit(this->priv_value_to_node_ptr(value));
+      const siterator sit(this->priv_value_to_node_ptr(value));
       return local_iterator(sit, this->priv_value_traits_ptr());
    }
 
    const_local_iterator local_iterator_to(const_reference value) const BOOST_NOEXCEPT
    {
-       siterator sit
+      const siterator sit
          ( pointer_traits<node_ptr>::const_cast_from(this->priv_value_to_node_ptr(value)) );
       return const_local_iterator(sit, this->priv_value_traits_ptr());
    }
@@ -2386,7 +2386,7 @@ struct hashdata_internal
    inline iterator begin() BOOST_NOEXCEPT
    {
       bucket_ptr p;
-      siterator s = this->priv_begin(p);
+      const siterator s = this->priv_begin(p);
       return this->build_iterator(s, p);
    }
 
@@ -2396,7 +2396,7 @@ struct hashdata_internal
    inline const_iterator cbegin() const BOOST_NOEXCEPT
    {
       bucket_ptr p;
-      siterator s = this->priv_begin(p);
+      const siterator s = this->priv_begin(p);
       return this->build_const_iterator(s, p);
    }
 
@@ -3180,7 +3180,7 @@ class hashtable_impl
    //!   Does not affect the validity of iterators and references.
    iterator insert_unique_commit(reference value, const insert_commit_data& commit_data) BOOST_NOEXCEPT
    {
-      size_type bucket_num = this->priv_hash_to_nbucket(commit_data.get_hash());
+      const size_type bucket_num = this->priv_hash_to_nbucket(commit_data.get_hash());
       bucket_type& b = this->priv_bucket(bucket_num);
       this->priv_size_traits().increment();
       node_ptr const n = pointer_traits<node_ptr>::pointer_to(this->priv_value_to_node(value));
@@ -3419,7 +3419,7 @@ class hashtable_impl
    {
       if(!constant_time_size || !this->empty()){
          const std::size_t used_cnt = this->priv_used_bucket_count();
-         typename internal_type::template typeof_node_disposer<Disposer>::type d(disposer, &this->priv_value_traits());
+         const typename internal_type::template typeof_node_disposer<Disposer>::type d(disposer, &this->priv_value_traits());
          for(std::size_t n = this->priv_get_cache_bucket_num(); n < used_cnt; ++n){
             slist_node_algorithms::detach_and_dispose(this->priv_bucket(n).get_node_ptr(), d);
          }
@@ -3537,7 +3537,7 @@ class hashtable_impl
    //! <b>Throws</b>: If the internal hasher or the equality functor throws.
    inline std::pair<iterator,iterator> equal_range(const key_type &key)
    {
-      priv_equal_range_result ret =
+      const priv_equal_range_result ret =
          this->priv_equal_range(key, this->priv_hasher(), this->priv_equal(), unique_keys_t());
       return std::pair<iterator, iterator>
          ( this->build_iterator(ret.first, ret.bucket_first)
@@ -3568,7 +3568,7 @@ class hashtable_impl
    std::pair<iterator,iterator> equal_range
       (const KeyType &key, KeyHasher hash_func, KeyEqual equal_func)
    {
-      priv_equal_range_result ret =
+      const priv_equal_range_result ret =
          this->priv_equal_range(key, hash_func, equal_func, detail::bool_<false>());
       return std::pair<iterator, iterator>
          ( this->build_iterator(ret.first, ret.bucket_first)
@@ -3585,7 +3585,7 @@ class hashtable_impl
    inline std::pair<const_iterator, const_iterator>
       equal_range(const key_type &key) const
    {
-      priv_equal_range_result ret =
+      const priv_equal_range_result ret =
          this->priv_equal_range(key, this->priv_hasher(), this->priv_equal(), unique_keys_t());
       return std::pair<const_iterator, const_iterator>
          ( this->build_const_iterator(ret.first,  ret.bucket_first)
@@ -3616,7 +3616,7 @@ class hashtable_impl
    std::pair<const_iterator,const_iterator> equal_range
       (const KeyType &key, KeyHasher hash_func, KeyEqual equal_func) const
    {
-      priv_equal_range_result ret =
+      const priv_equal_range_result ret =
          this->priv_equal_range(key, hash_func, equal_func, detail::bool_<false>());
       return std::pair<const_iterator, const_iterator>
          ( this->build_const_iterator(ret.first,  ret.bucket_first)
@@ -3996,7 +3996,7 @@ class hashtable_impl
       const bucket_ptr new_buckets = new_bucket_traits.bucket_begin();
       const size_type new_bucket_count_stdszt = static_cast<SizeType>(new_bucket_traits.bucket_count() - bucket_overhead);
       BOOST_INTRUSIVE_INVARIANT_ASSERT(sizeof(size_type) >= sizeof(std::size_t) || new_bucket_count_stdszt <= size_type(-1));
-      size_type new_bucket_count = static_cast<size_type>(new_bucket_count_stdszt);
+      const size_type new_bucket_count = static_cast<size_type>(new_bucket_count_stdszt);
       const size_type old_bucket_count = static_cast<size_type>(this->priv_usable_bucket_count());
       const size_type split_idx = this->split_count();
 
@@ -4026,8 +4026,8 @@ class hashtable_impl
 
       if(old_buckets != new_buckets){
          for(size_type n = ini_n; n < split_idx; ++n){
-            slist_node_ptr new_bucket_nodeptr = new_bucket_traits.bucket_begin()[difference_type(n)].get_node_ptr();
-            slist_node_ptr old_bucket_node_ptr = old_buckets[difference_type(n)].get_node_ptr();
+            const slist_node_ptr new_bucket_nodeptr = new_bucket_traits.bucket_begin()[difference_type(n)].get_node_ptr();
+            const slist_node_ptr old_bucket_node_ptr = old_buckets[difference_type(n)].get_node_ptr();
             slist_node_algorithms::transfer_after(new_bucket_nodeptr, old_bucket_node_ptr);
          }
       }
@@ -4258,7 +4258,8 @@ class hashtable_impl
                                          , typename MaybeConstHashtableImpl::const_iterator
                                          , typename MaybeConstHashtableImpl::iterator
                                          >::type clone_iterator;
-            clone_iterator b(src.begin()), e(src.end());
+            clone_iterator b(src.begin());
+            const clone_iterator e(src.end());
             node_ptr prev_n = node_ptr();
             detail::exception_disposer<hashtable_impl, Disposer> rollback(*this, disposer);
             for(; b != e; ++b){
@@ -4349,7 +4350,7 @@ class hashtable_impl
 
    iterator priv_insert_equal_after_find(reference value, size_type bucket_num, std::size_t hash_value, siterator prev, bool const next_is_in_group)
    {
-      node_ptr n = this->priv_value_to_node_ptr(value);
+      const node_ptr n = this->priv_value_to_node_ptr(value);
       node_ops_t::template priv_link_after<optimize_multikey, safemode_or_autounlink>
          (prev.pointed_node(), n, hash_value, next_is_in_group);
       //Update cache and increment size if needed
@@ -4368,7 +4369,7 @@ class hashtable_impl
       commit_data.bucket_idx = bn;
       commit_data.set_hash(h);
 
-      bucket_ptr bp = this->priv_bucket_ptr(bn);
+      const bucket_ptr bp = this->priv_bucket_ptr(bn);
       siterator const s = this->priv_find_in_bucket(*bp, key, equal_func, h);
       return std::pair<iterator, bool>(this->build_iterator(s, bp), s == this->priv_end_sit());
    }
@@ -4376,18 +4377,18 @@ class hashtable_impl
    template<class KeyType, class KeyHasher, class KeyEqual>
    iterator priv_find_iterator(const KeyType &key, KeyHasher &hash_func, KeyEqual &equal_func)
    {
-      std::size_t h = hash_func(key);
-      bucket_ptr bp = this->priv_hash_to_bucket_ptr(h);
-      siterator s = this->priv_find_in_bucket(*bp, key, equal_func, h);
+      const std::size_t h = hash_func(key);
+      const bucket_ptr bp = this->priv_hash_to_bucket_ptr(h);
+      const siterator s = this->priv_find_in_bucket(*bp, key, equal_func, h);
       return this->build_iterator(s, bp);
    }
 
    template<class KeyType, class KeyHasher, class KeyEqual>
    const_iterator priv_find_iterator(const KeyType &key, KeyHasher &hash_func, KeyEqual &equal_func) const
    {
-      std::size_t h = hash_func(key);
-      bucket_ptr bp = this->priv_hash_to_bucket_ptr(h);
-      siterator s = this->priv_find_in_bucket(*bp, key, equal_func, h);
+      const std::size_t h = hash_func(key);
+      const bucket_ptr bp = this->priv_hash_to_bucket_ptr(h);
+      const siterator s = this->priv_find_in_bucket(*bp, key, equal_func, h);
       return this->build_const_iterator(s, bp);
    }
 

@@ -200,7 +200,7 @@ BOOST_INTRUSIVE_FORCEINLINE typename enable_if_c<is_floating_point<T>::value, st
 // `x + (x >> 3)` adjustment by Alberto Barbati and Dave Harris.
 template <class T> std::size_t hash_value( T* const& v ) BOOST_NOEXCEPT
 {
-   std::size_t x = reinterpret_cast<std::size_t>( v );
+   const std::size_t x = reinterpret_cast<std::size_t>( v );
    return hash_value( x + (x >> 3) );
 }
 

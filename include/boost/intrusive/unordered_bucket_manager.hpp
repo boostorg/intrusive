@@ -335,8 +335,8 @@ class BOOST_INTRUSIVE_EMPTY_BASES bucket_array_manager
    bucket_ptr create_buckets(size_type n)
    {
       const size_type len = size_type(n + BucketOverhead);
-      bucket_ptr p = this->priv_alloc().allocate(alloc_size_type(len));
-      bucket_type *raw = ::boost::movelib::to_raw_pointer(p);
+      const bucket_ptr p = this->priv_alloc().allocate(alloc_size_type(len));
+      bucket_type *const raw = ::boost::movelib::to_raw_pointer(p);
       for(size_type i = 0; i != len; ++i){
          ::new(static_cast<void*>(raw + i)) bucket_type();
       }
@@ -348,7 +348,7 @@ class BOOST_INTRUSIVE_EMPTY_BASES bucket_array_manager
    {
       if(p){
          const size_type len = size_type(n + BucketOverhead);
-         bucket_type *raw = ::boost::movelib::to_raw_pointer(p);
+         bucket_type *const raw = ::boost::movelib::to_raw_pointer(p);
          for(size_type i = len; i-- != 0u; ){
             (raw + i)->~bucket_type();
          }

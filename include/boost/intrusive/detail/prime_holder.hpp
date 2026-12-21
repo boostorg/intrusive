@@ -79,8 +79,8 @@ struct prime_list_holder
    //Biggest prime smaller or equal than n or the smallest prime
    static const std::size_t *suggested_lower_bucket_count_ptr(std::size_t n) BOOST_NOEXCEPT
    {
-      const std::size_t *primes     = &prime_list[0];
-      const std::size_t *primes_end = primes + prime_list_size;
+      const std::size_t *const primes     = &prime_list[0];
+      const std::size_t *const primes_end = primes + prime_list_size;
       std::size_t const* bound =
          boost::movelib::upper_bound(primes, primes_end, n, value_less<std::size_t>());
       bound -= std::size_t(bound != primes);
@@ -90,8 +90,8 @@ struct prime_list_holder
    //Smallest prime bigger or equal than n and smaller or equal than max_n
    static const std::size_t *suggested_upper_bucket_count_ptr(std::size_t n, std::size_t max_n) BOOST_NOEXCEPT
    {
-      const std::size_t *primes     = &prime_list[0];
-      const std::size_t *primes_end = primes + prime_list_size;
+      const std::size_t *const primes     = &prime_list[0];
+      const std::size_t *const primes_end = primes + prime_list_size;
       std::size_t const* bound =
          boost::movelib::lower_bound(primes, primes_end, n, value_less<std::size_t>());
       if(bound == primes_end || *bound > max_n){
@@ -161,7 +161,7 @@ struct prime_list_holder
       #elif defined(BOOST_HAS_INT128)
          return static_cast<uint64_t>((uint128_type(lowbits) * d) >> 64);
       #else
-         uint64_t r1 = (lowbits & UINT32_MAX) * d;
+         const uint64_t r1 = (lowbits & UINT32_MAX) * d;
          uint64_t r2 = (lowbits >> 32) * d;
          r2 += r1 >> 32;
          return r2 >> 32;
@@ -170,7 +170,7 @@ struct prime_list_holder
 
    inline static uint32_t fastmod_u32(uint32_t a, uint64_t M, uint32_t d) BOOST_NOEXCEPT
    {
-      uint64_t lowbits = M * a;
+      const uint64_t lowbits = M * a;
       return (uint32_t)(mul128_u32(lowbits, d));
    }
    #endif // BOOST_INTRUSIVE_64_BIT_SIZE_T

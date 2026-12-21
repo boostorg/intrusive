@@ -230,7 +230,7 @@ class hashtable_iterator
 
    inline hashtable_iterator operator++(int) BOOST_NOEXCEPT
    {
-      hashtable_iterator result (*this);
+      const hashtable_iterator result (*this);
       this->increment();
       return result;
    }
@@ -344,7 +344,7 @@ class hashtable_iterator<BucketValueTraits, true, IsConst>
 
    inline hashtable_iterator operator++(int) BOOST_NOEXCEPT
    {
-      hashtable_iterator result (*this);
+      const hashtable_iterator result (*this);
       this->increment();
       return result;
    }
