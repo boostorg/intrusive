@@ -454,13 +454,10 @@ class rbtree_algorithms
    static void rebalance_after_erasure
       ( BOOST_INTRUSIVE_CPARAM(node_ptr) header, BOOST_INTRUSIVE_CPARAM(node_ptr) z, const typename bstree_algo::data_for_rebalance &info) BOOST_NOEXCEPT
    {
-      color new_z_color;
+      //The color of the removed position: y's color if y replaces z, else z's color (y == z)
+      const color new_z_color = NodeTraits::get_color(info.y);
       if(info.y != z){
-         new_z_color = NodeTraits::get_color(info.y);
          NodeTraits::set_color(info.y, NodeTraits::get_color(z));
-      }
-      else{
-         new_z_color = NodeTraits::get_color(z);
       }
       //Rebalance rbtree if needed
       if(new_z_color != NodeTraits::red()){
