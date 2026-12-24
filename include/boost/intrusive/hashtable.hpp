@@ -355,13 +355,13 @@ struct group_functions
       //First find the last node of p's group.
       //This requires checking the first node of the next group or
       //the bucket node.
-      const node_ptr p = dcast_bucket_ptr<node>(sp);
-      node_ptr prev_node = p;
-      node_ptr nxt(node_traits::get_next(p));
+      node_ptr prev_node = dcast_bucket_ptr<node>(sp);
+      //"nxt" can be a bucket, which is not a "node": downcast it only after the bucket check
+      slist_node_ptr nxt(reduced_node_traits::get_next(sp));
       while(!(bucket_beg <= nxt && nxt <= bucket_last) &&
-             (group_traits::get_next(nxt) == prev_node)){
-         prev_node = nxt;
-         nxt = node_traits::get_next(nxt);
+             (group_traits::get_next(dcast_bucket_ptr<node>(nxt)) == prev_node)){
+         prev_node = dcast_bucket_ptr<node>(nxt);
+         nxt = reduced_node_traits::get_next(nxt);
       }
 
       //If we've reached the bucket node just return it.
@@ -370,14 +370,14 @@ struct group_functions
       }
 
       //Otherwise, iterate using group links until the bucket node
-      node_ptr first_node_of_group  = nxt;
+      node_ptr first_node_of_group  = dcast_bucket_ptr<node>(nxt);
       node_ptr last_node_group      = group_traits::get_next(first_node_of_group);
-      slist_node_ptr possible_end   = node_traits::get_next(last_node_group);
+      slist_node_ptr possible_end   = reduced_node_traits::get_next(slist_node_ptr(last_node_group));
 
       while(!(bucket_beg <= possible_end && possible_end <= bucket_last)){
          first_node_of_group = dcast_bucket_ptr<node>(possible_end);
          last_node_group   = group_traits::get_next(first_node_of_group);
-         possible_end      = node_traits::get_next(last_node_group);
+         possible_end      = reduced_node_traits::get_next(slist_node_ptr(last_node_group));
       }
       return possible_end;
    }
@@ -393,23 +393,24 @@ struct group_functions
       return sp;
    }
 
-   static node_ptr get_prev_to_first_in_group(slist_node_ptr bucket_node, node_ptr first_in_group)
+   //The returned node can be the bucket node
+   static slist_node_ptr get_prev_to_first_in_group(slist_node_ptr bucket_node, node_ptr first_in_group)
    {
-      node_ptr nb = dcast_bucket_ptr<node>(bucket_node);
-      node_ptr n;
-      while((n = node_traits::get_next(nb)) != first_in_group){
-         nb = group_traits::get_next(n);  //go to last in group
+      slist_node_ptr nb = bucket_node;
+      slist_node_ptr n;
+      while((n = reduced_node_traits::get_next(nb)) != first_in_group){
+         nb = group_traits::get_next(dcast_bucket_ptr<node>(n));  //go to last in group
       }
       return nb;
    }
 
    static void erase_from_group(slist_node_ptr end_ptr, node_ptr to_erase_ptr, detail::true_)
    {
-      node_ptr const nxt_ptr(node_traits::get_next(to_erase_ptr));
+      slist_node_ptr const nxt_ptr(reduced_node_traits::get_next(slist_node_ptr(to_erase_ptr)));
       //Check if the next node is in the group (not end node) and reverse linked to
       //'to_erase_ptr'. Erase if that's the case.
-      if(nxt_ptr != end_ptr && to_erase_ptr == group_traits::get_next(nxt_ptr)){
-         group_algorithms::unlink_after(nxt_ptr);
+      if(nxt_ptr != end_ptr && to_erase_ptr == group_traits::get_next(dcast_bucket_ptr<node>(nxt_ptr))){
+         group_algorithms::unlink_after(dcast_bucket_ptr<node>(nxt_ptr));
       }
    }
 
@@ -425,7 +426,7 @@ struct group_functions
    static node_ptr get_first_in_group(node_ptr n, detail::true_)
    {
       node_ptr ng;
-      while(n == node_traits::get_next((ng = group_traits::get_next(n)))){
+      while(n == reduced_node_traits::get_next(slist_node_ptr(ng = group_traits::get_next(n)))){
          n = ng;
       }
       return n;
@@ -435,7 +436,7 @@ struct group_functions
    {  return n;  }
 
    BOOST_INTRUSIVE_FORCEINLINE static bool is_first_in_group(node_ptr ptr)
-   {  return node_traits::get_next(group_traits::get_next(ptr)) != ptr;  }
+   {  return reduced_node_traits::get_next(slist_node_ptr(group_traits::get_next(ptr))) != ptr;  }
 
    //"prev" is the node visited before "n" when a container is traversed, or null if "n" is the
    //first one. The group link of "n" is "prev" only if both nodes are in the same group: the
@@ -867,26 +868,28 @@ struct hashtable_node_ops
       siterator const sfirst(++siterator(sbefore_first));
       if(sfirst != slast){
          node_ptr const nf = dcast_bucket_ptr<node>(sfirst.pointed_node());
-         node_ptr const nl = dcast_bucket_ptr<node>(slast.pointed_node());
+         //The last position can be the bucket node: downcast it only after the check
+         slist_node_ptr const nl = slast.pointed_node();
          slist_node_ptr const ne = (priv_bucket_lend(b)).pointed_node();
 
          if(group_functions_t::is_first_in_group(nf)) {
             // The first node is at the beginning of a group.
             if(nl != ne){
-               group_functions_t::split_group(nl);
+               group_functions_t::split_group(dcast_bucket_ptr<node>(nl));
             }
          }
          else {
             node_ptr const group1 = group_functions_t::split_group(nf);
             if(nl != ne) {
-               node_ptr const group2 = group_functions_t::split_group(nl);
+               node_ptr const nl_node = dcast_bucket_ptr<node>(nl);
+               node_ptr const group2 = group_functions_t::split_group(nl_node);
                if(nf == group2) {   //Both first and last in the same group
                                     //so join group1 and group2
                   node_ptr const end1 = group_traits::get_next(group1);
-                  //After splitting, nl is the first node of the second group
-                  node_ptr const end2 = group_traits::get_next(nl);
+                  //After splitting, nl_node is the first node of the second group
+                  node_ptr const end2 = group_traits::get_next(nl_node);
                   group_traits::set_next(group1, end2);
-                  group_traits::set_next(nl, end1);
+                  group_traits::set_next(nl_node, end1);
                }
             }
          }
@@ -909,23 +912,24 @@ struct hashtable_node_ops
       slist_node_ptr const ne(priv_bucket_lend(b).pointed_node());
       slist_node_ptr const nbb(priv_bucket_lbbegin(b).pointed_node());
       const node_ptr n(dcast_bucket_ptr<node>(i.pointed_node()));
-      const node_ptr pos = node_traits::get_next(group_traits::get_next(n));
-      node_ptr bn;
-      const node_ptr nn(node_traits::get_next(n));
+      //These nodes can be the bucket node: downcast them only after the check
+      const slist_node_ptr pos(slist_node_traits::get_next(slist_node_ptr(group_traits::get_next(n))));
+      slist_node_ptr bn;
+      const slist_node_ptr nn(slist_node_traits::get_next(i.pointed_node()));
       
       if(pos != n) {
          //Node is the first of the group
          bn = group_functions_t::get_prev_to_first_in_group(nbb, n);
 
          //Unlink the rest of the group if it's not the last node of its group
-         if(nn != ne && group_traits::get_next(nn) == n){
-            group_algorithms::unlink_after(nn);
+         if(nn != ne && group_traits::get_next(dcast_bucket_ptr<node>(nn)) == n){
+            group_algorithms::unlink_after(dcast_bucket_ptr<node>(nn));
          }
       }
-      else if(nn != ne && group_traits::get_next(nn) == n){
+      else if(nn != ne && group_traits::get_next(dcast_bucket_ptr<node>(nn)) == n){
          //Node is not the end of the group
          bn = group_traits::get_next(n);
-         group_algorithms::unlink_after(nn);
+         group_algorithms::unlink_after(dcast_bucket_ptr<node>(nn));
       }
       else{
          //Node is the end of the group
@@ -973,10 +977,10 @@ struct hashtable_node_ops
    {
       node_ptr const elem(dcast_bucket_ptr<node>(i.pointed_node()));
       node_ptr const prev_in_group(group_traits::get_next(elem));
-      bool const first_in_group = node_traits::get_next(prev_in_group) != elem;
+      bool const first_in_group = slist_node_traits::get_next(slist_node_ptr(prev_in_group)) != elem;
       const slist_node_ptr n = first_in_group
          ? group_functions_t::get_prev_to_first_in_group(b.get_node_ptr(), elem)
-         : group_traits::get_next(elem)
+         : slist_node_ptr(prev_in_group)
          ;
       return siterator(n);
    }
